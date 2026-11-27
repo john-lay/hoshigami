@@ -1,0 +1,15 @@
+# Copyrighted material: never commit (the patch must ship without it)
+game/
+docs/sources/gamefaqs/*.txt
+
+# Emulator install (downloaded binary; holds BIOS, saves, settings)
+tools/duckstation/
+
+# Playwright MCP snapshots and logs
+.playwright-mcp/
+
+# Patch build outputs
+*.ppf
+*.xdelta
+*.bin
+*.iso
