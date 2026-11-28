@@ -6,7 +6,7 @@ Agreed 28 Nov 2026. Supporting research: [hoshigami-pain-points.md](hoshigami-pa
 
 | Goal | Status | Next |
 |---|---|---|
-| 1. Permadeath switch | Done, tested (28 Nov 2026) | Open check: no story event relies on a death |
+| 1. Permadeath switch | Done, tested (28 Nov 2026); story check done | — (optional: see which Leia scene plays with Permadeath OFF) |
 | 2. Fewer battle clicks | Done for now (28 Nov 2026): Navigation OFF by default (ending a turn: 6 → 4 presses); no Move / Cancel box (a move: 3 → 2); no Use Item / Cancel box (an item: 4 → 3); menu opens on End when RAP is spent | User to play and judge; Attack / Cast CF boxes kept on purpose |
 | 3. No grinding | Steps 3a–3e done: EXP and DEV ×2, leftovers carry over, +50% catch-up, enemies scale to the party average (none above average + 2), base EXP at least 10 | User to play a story stretch and judge the difficulty |
 | 4. Coins A–D | Not started | — |
@@ -35,7 +35,7 @@ The game is interesting and worth playing in depth, but the grinding and the num
 - Fallen characters come back at **full HP**, with their equipment and coins.
 - Commanders falling still means game over, as in the original.
 - Checked: the setting survives saving to and loading from a memory card. The world map check found a hang, which is now fixed: version 2 of the row patch keeps all its code inside existing functions.
-- Open check: no story event relies on a character having died.
+- **Story check (28 Nov 2026):** no story event relies on the after-battle purge. Story deaths are scripted removals. The one optional death (Leia in the Leimrey battle becoming the Marselva of Water) removes her in its own script, so Permadeath OFF can't leave you with both Leia and the Marselva. Details in battle-death.md.
 - Notes: [docs/notes/settings-menu.md](docs/notes/settings-menu.md), [docs/notes/battle-death.md](docs/notes/battle-death.md).
 
 ### 2. Fewer menu clicks in battle

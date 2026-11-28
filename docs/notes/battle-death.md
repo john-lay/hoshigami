@@ -94,3 +94,19 @@ The purge loop is rewritten in place, in the same 32 instructions:
 | `sandydead` | Sandy just died (original code) |
 | `sandywin` | the same, with the enemies marked dead: End turn → victory |
 | `pd_off_after` | world map after the OFF test (patched RAM) |
+
+## Story events and deaths (goal 1's open check, 28 Nov 2026)
+
+- **Story scripts** are plain text in **`DEMO.DAT`**, for example `(say "...")(wfg 127)`, `(sel ...)`, `(brn flag yes no)`, `(dac id keep)`, `(cac ...)`, `(end)`.
+  - The interpreter is `800f9254` (GAME.BIN). Its 38 command names are at `801158c4`.
+  - `brn` branches on a story flag (`8002f2fc`).
+  - `dac id k` removes a character through `8002ed98`; its handler is `800fa5cc`.
+- **No script command tests whether a unit is dead.** Story deaths are scripted removals (`dac`); they don't rely on the after-battle purge.
+- **The only optional death in the guide:** Leia in the Leimrey battle (chapter 3). If she dies, her body becomes the Marselva of Water.
+  - That scene (DEMO.DAT offset `0x270e556`) runs `(dac 11 0)` itself, removing Leia (character 11), and then hands over the Marselva.
+  - So with Permadeath OFF there are two outcomes, and both are consistent:
+    - the death scene plays: Leia is removed by the script, as in the original;
+    - or she's revived first, the normal "Leia survived" scene plays, and the story goes on as if she had lived.
+  - Neither path leaves you with both Leia and the Marselva.
+  - **Not seen in play:** which of the two Permadeath OFF actually produces. That depends on when the game chooses the scene, which hasn't been found.
+- Guests whose death means GAME OVER (for example Tinn later on) are handled inside the battle and aren't affected.
