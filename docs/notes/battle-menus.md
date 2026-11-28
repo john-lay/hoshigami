@@ -60,3 +60,30 @@
   - The flag word `800969e0` and the RAP values match those of the unpatched game after a confirmed move.
   - Starting a Tower battle from the world map loads the patched bytes from the disc.
 - **Presses for a move: 3 → 2** (Move, tile).
+
+### Box types (`800584c8` first argument)
+
+| Type | Labels | Opened from (GAME.BIN) |
+|---|---|---|
+| 0, 1, 2, 9 | Yes / No (different window sizes) | type 2 = "Proceed?" with Navigation ON (`8010c4b4`, `8010c72c`) |
+| 3 | Move / Cancel | `80109de8` (removed by step 2a) |
+| 4 | Attack / Cancel | `801010d4` |
+| 5 | Cast CF / Cancel | `80103c64`, `8010434c` |
+| 6 | Use Item / Cancel | `80108484` (removed by step 2b) |
+| 7 | Session / Defend | |
+| 8 | Use / Discard | |
+
+## Step 2b: no Use Item / Cancel box (`patches/item-confirm.js`)
+
+- Item actions have their own state halfword at `8011e25c`. The dispatcher is at `80107ec0` and the table at `800dbb78` (23 states).
+  - **State 13** (`80108464`): the target has been chosen. It opens box type 6, sets up the HP preview windows, then sets state 14.
+  - **State 14** (`801086f0`): waits for the box. Cross on row 0 closes the preview windows and goes to state 15 (use the item). Cancel goes to state 7.
+- **The patch (3 words):**
+  - State 13 no longer opens the box.
+  - State 14 doesn't wait for Cross.
+  - State 14 takes row 0 as the answer.
+- **Tested 28 Nov 2026 (LV65 save):**
+  - Item → Healing Fruit → target Fazz → Cross uses it at once: 4 → 3 fruits, and the RAP gauge is charged.
+  - No windows are left on screen.
+  - Circle still backs out of the target picker.
+- **Presses for an item: 4 → 3** (Item, item, target).
