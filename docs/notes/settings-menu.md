@@ -112,7 +112,7 @@ Tested on a fresh boot from the patched disc (28 Nov 2026):
 - The setting survives leaving and re-entering the menu (bit 14).
 - Set to Default sets it to OFF, and a new game starts with it OFF.
 
-**The setting has no effect on battles yet.**
+**Battles read it too:** `patches/permadeath-battle.js` keeps fallen members when it's OFF. See battle-death.md.
 
 **Workflow note:** save states hold RAM, including `MAP.BIN`'s code. After rebuilding, either boot fresh, or load a state and run `node tools/build.js --ram`.
 

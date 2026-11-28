@@ -15,6 +15,7 @@
 //   node tools/ds.js save <name>       save state to states/<name>.sav
 //   node tools/ds.js load <name>       load it (boots into it if not running)
 //   node tools/ds.js states            list saved states
+//   node tools/ds.js card <file>       memory card in slot 1 (.mcd/.mcr raw or DexDrive .gme)
 //   node tools/ds.js hotkey <name>     press a DuckStation hotkey, e.g. TogglePause
 //   node tools/ds.js dump <name>       save all 2 MB of RAM to out/ram/<name>.bin
 //   node tools/ds.js diff <a> <b> [c]  bytes that differ (with c: changed, then changed back)
@@ -97,6 +98,30 @@ function setIni(file, changes) {
 function pid() {
   const out = ps(`(Get-Process -Name '${PROC}' -ErrorAction SilentlyContinue | Select-Object -First 1).Id`);
   return out ? Number(out) : null;
+}
+
+// Put a memory card image in slot 1. Accepts raw cards (.mcd/.mcr/.srm, 128 KB) and
+// DexDrive .gme files (3904-byte header + raw card). Restart DuckStation afterwards.
+const CARD = path.join(DS_DIR, "memcards", "hack_card1.mcd");
+function card(file) {
+  if (!file) {
+    console.error("usage: card <file.gme|file.mcd>");
+    process.exit(1);
+  }
+  let b = fs.readFileSync(file);
+  if (b.length === 131072 + 3904 && b.slice(0, 11).toString("latin1") === "123-456-STD") b = b.slice(3904);
+  if (b.length !== 131072 || b.slice(0, 2).toString("latin1") !== "MC") {
+    console.error(`${file}: not a PS1 memory card image (${b.length} bytes)`);
+    process.exit(1);
+  }
+  fs.mkdirSync(path.dirname(CARD), { recursive: true });
+  fs.writeFileSync(CARD, b);
+  setIni(INI, { MemoryCards: { Card1Type: "Shared", Card1Path: CARD } });
+  for (let i = 1; i < 16; i++) {
+    const d = b.slice(i * 128, i * 128 + 128);
+    if (d[0] === 0x51) console.log(`  save in block ${i}: ${d.slice(10, 30).toString("latin1").replace(/\0.*/, "")}`);
+  }
+  console.log(`slot 1 = ${path.relative(ROOT, CARD)} (from ${file})`);
 }
 
 function setup() {
@@ -509,6 +534,7 @@ const [cmd, ...rest] = process.argv.slice(2);
 const cmds = { setup, start: () => start(rest[0]), stop, status, log: () => log(rest), shot: () => shot(rest[0]),
   wait: () => wait(rest[0]), "wait-log": () => waitLog(rest[0], rest[1]), press: () => press(rest),
   hotkey: () => { hotkey(rest[0]); console.log(`hotkey: ${rest[0]}`); },
+  card: () => card(rest[0]),
   save: () => save(rest[0]), load: () => load(rest[0]), states,
   dump: () => dump(rest[0]).catch((e) => { console.error(e.message); process.exit(1); }),
   diff: () => diff(rest),
