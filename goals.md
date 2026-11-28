@@ -7,7 +7,7 @@ Agreed 28 Nov 2026. Supporting research: [hoshigami-pain-points.md](hoshigami-pa
 | Goal | Status | Next |
 |---|---|---|
 | 1. Permadeath switch | Done, tested (28 Nov 2026) | Open check: no story event relies on a death |
-| 2. Fewer battle clicks | Step 1 done: Navigation OFF by default (ending a turn: 6 → 4 presses) | List and remove the remaining prompts |
+| 2. Fewer battle clicks | Step 1 done: Navigation OFF by default (ending a turn: 6 → 4 presses). Step 2a done: no Move / Cancel box (a move: 3 → 2 presses) | User to try 2a; then 2b: no Use Item / Cancel box; then skip to End when RAP is spent |
 | 3. No grinding | Not started | Confirm how enemy levels and battle caps work in the code |
 | 4. Coins A–D | Not started | — |
 | 5. Title subtitle | Not started | Decide the art ("Redux" or "Easy Type") |
@@ -43,6 +43,8 @@ The game is interesting and worth playing in depth, but the grinding and the num
 - Remove the prompts that remain even with Navigation off.
 - After a character overspends their action points (RAP), skip straight to the end-of-turn choice instead of showing the full action menu.
 - Measure it as button presses for a typical turn, before and after.
+- **Order agreed (28 Nov 2026):** remove the Move / Cancel and Use Item / Cancel boxes first, then skip to End when RAP is spent. **Keep the Attack / Cancel and Cast CF / Cancel boxes for now**: they are the only place hit % and damage are shown. Revisit after playing.
+- Notes: [docs/notes/battle-menus.md](docs/notes/battle-menus.md).
 
 ### 3. No grinding: more EXP and fairer enemies
 Enemies:

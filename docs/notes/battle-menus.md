@@ -30,3 +30,33 @@
 - After Move, Item or CF the unit goes straight back to its action menu. There's no RAP gauge until End.
 - Not enough RAP for a spell gives a message box ("You do not have sufficient RAP points.") that has to be dismissed.
 - **Goal 2's "overspent RAP" idea:** when RAP runs out, the game still shows the full action menu, even though only End is useful. Skipping straight to End would save a cursor move and a press.
+
+## Battle code (GAME.BIN)
+
+- **`GAME.BIN` holds the battle code.** It's loaded uncompressed at `800da258`, the same address as `MAP.BIN`, so file offset = RAM address − `800da258`.
+- Because the two files share addresses, `build.js --ram` writes a patch only where RAM already holds its original or patched bytes.
+- **Action state:** the halfword at `8011e268`. The dispatcher at `80109864` jumps through a table at `800dbc38` (14 states).
+
+  | State | Handler | What it is |
+  |---|---|---|
+  | 3 | | back to the action menu |
+  | 5 | `80109d04` | Move: pick the tile |
+  | 7 | `8010a448` | Move / Cancel box |
+  | 8 | `80109ff8` | carry out the move |
+
+- **Confirmation boxes:** `800584c8(type, x, y, slot)` (main program) opens a small menu window.
+  - Its labels come from the table at `8008c7cc`, which holds one pointer per type to a label list at `8008c760`: Move / Cancel, Attack / Cancel, Cast CF / Cancel, Use Item / Cancel, and more.
+  - Window settings are in a 32-byte-per-type table at `8008c870`.
+  - `80058e40(slot)` starts closing the window and returns the chosen row (0 = the action, 1 = Cancel).
+- Pad state: `80094ebc` (0x20 = Cross, 0x40 = Circle). The move's RAP cost: `801164be`, committed to `801164bc`.
+
+## Step 2a: no Move / Cancel box (`patches/move-confirm.js`)
+
+- On Cross over a reachable tile, state 5 used to open the box and go to state 7. On "Move", state 7 committed the RAP cost, set state 8 and called `8005ea58`.
+- The patch rewrites state 5's Cross path (`80109dd0`, 20 words) to do state 7's "Move" steps itself and go straight to state 8.
+- **Tested 28 Nov 2026 (LV65 save, Tower floor 1):**
+  - Move → tile → Cross moves Fazz at once, then returns to the action menu.
+  - The RAP gauge shows the move's cost.
+  - The flag word `800969e0` and the RAP values match those of the unpatched game after a confirmed move.
+  - Starting a Tower battle from the world map loads the patched bytes from the disc.
+- **Presses for a move: 3 → 2** (Move, tile).

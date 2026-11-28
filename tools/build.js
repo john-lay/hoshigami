@@ -95,7 +95,15 @@ async function writeRam(resolved) {
   const g = new Gdb();
   await g.connect();
   try {
-    for (const r of resolved) await g.write(r.p.addr, r.p.to);
+    // Overlays share addresses (MAP.BIN and GAME.BIN both load at 800da258), so write
+    // a patch only where RAM holds its original or patched bytes, i.e. its file is loaded.
+    let skipped = 0;
+    for (const r of resolved) {
+      const have = await g.read(r.p.addr, r.p.to.length);
+      if (have.equals(r.p.from) || have.equals(r.p.to)) await g.write(r.p.addr, r.p.to);
+      else skipped++;
+    }
+    if (skipped) console.log(`skipped ${skipped} patch(es) whose file isn't loaded`);
   } finally { g.close(); }
 }
 
