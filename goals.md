@@ -7,7 +7,7 @@ Agreed 28 Nov 2026. Supporting research: [hoshigami-pain-points.md](hoshigami-pa
 | Goal | Status | Next |
 |---|---|---|
 | 1. Permadeath switch | Done, tested (28 Nov 2026) | Open check: no story event relies on a death |
-| 2. Fewer battle clicks | Not started | Make Navigation Off the default |
+| 2. Fewer battle clicks | Step 1 done: Navigation OFF by default (ending a turn: 6 → 4 presses) | List and remove the remaining prompts |
 | 3. No grinding | Not started | Confirm how enemy levels and battle caps work in the code |
 | 4. Coins A–D | Not started | — |
 | 5. Title subtitle | Not started | Decide the art ("Redux" or "Easy Type") |
