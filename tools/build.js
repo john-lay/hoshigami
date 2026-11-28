@@ -34,6 +34,10 @@ function resolve(disc, sets) {
   const errors = [];
   const claimed = new Map(); // detect two patches touching the same byte
   for (const set of sets) {
+    // A patch can reuse code space that another patch makes dead: it names that patch.
+    for (const need of set.requires || []) {
+      if (!sets.some((s) => s.name === need)) errors.push(`${set.name}: needs patch '${need}'`);
+    }
     const f = files.find((x) => x.path === set.file);
     if (!f) { errors.push(`${set.name}: no file ${set.file} on the disc`); continue; }
     const data = disc.read(f.lba, f.size);

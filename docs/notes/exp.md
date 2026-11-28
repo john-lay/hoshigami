@@ -29,7 +29,7 @@ Found 28 Nov 2026. All addresses are the US release.
 
 ## Step 3a: EXP ×2 and leftover EXP carries over
 
-- **`patches/exp-multiplier.js`:** the pop-up task multiplies the amount and stores it back, so the text and the EXP added agree.
+- **`patches/exp-awards.js` (was exp-multiplier.js):** the pop-up task multiplies the amount and stores it back, so the text and the EXP added agree.
   - **Setting:** `EXP_SHIFT` (0 = ×1, 1 = ×2, 2 = ×4).
 - **`patches/exp-carryover.js`:** the level-up check now sets EXP = max(EXP − 100, 0) instead of 0.
   - The level-99 path no longer rewrites the level to 99 (it can't be higher anyway).
@@ -57,9 +57,27 @@ Found 28 Nov 2026. All addresses are the US release.
 
 ## Step 3b: DEV ×2 and leftover DEV carries over
 
-- `patches/exp-multiplier.js` now has a second patch, for DEV (`800f6584`). **Setting:** `DEV_SHIFT`.
+- `patches/exp-awards.js` (was exp-multiplier.js) now has a second patch, for DEV (`800f6584`). **Setting:** `DEV_SHIFT`.
 - `patches/exp-carryover.js` now has a second patch: the rank-up keeps DEV − 100 (`8003d168`).
 - **Tested 28 Nov 2026 (LV65 save, Healing Fruit on Fazz):**
   - Unpatched: +6 EXP, +2 DEV.
   - Patched: "12 Exp" then "4 DEV", and Fazz's EXP and DEV went up by 12 and 4.
   - From 98 DEV: rank 2 → 3, with 2 DEV left over.
+
+## Step 3c: catch-up bonus
+
+- **All three settings are at the top of `patches/exp-awards.js`:**
+  - `EXP_SHIFT` and `DEV_SHIFT` set the multipliers.
+  - `CATCHUP` turns the bonus on or off.
+  - `CATCHUP_SHIFT`: 1 = +50%, 0 = +100%.
+- **How it works:** the EXP and DEV pop-up branches call `AWARD(&amount, allowed, shift)` at `8010a448`. It:
+  1. applies the multiplier;
+  2. averages the levels of the deployed, living party (roster flags `& 0x1d == 0x15`; enemies don't have 0x10);
+  3. adds amount >> `CATCHUP_SHIFT` when the unit's level is below that average;
+  4. stores the result back, so the pop-up shows the final number.
+- **Where it lives:** `8010a448` was the Move / Cancel handler (battle state 7). That code is dead because `move-confirm` removed the only place that set state 7. The checked state writes are in battle-menus.md.
+  - The patch declares `requires: ["move-confirm"]`, and build.js refuses to build without it.
+- **Item awards are partly random.** A Healing Fruit gave a base of 5–9 EXP and 2–6 DEV across runs, so compare ratios, not single numbers.
+- **Tested 28 Nov 2026 (LV65 save, Fazz 65, Sandy 50 deployed):**
+  - Fazz is above the average of 57.5: the awards were ×2 (12 EXP, 4 DEV).
+  - With Sandy set to 80 (average 72.5): the awards were ×3, e.g. 18 EXP and 6 DEV from bases of 6 and 2.
