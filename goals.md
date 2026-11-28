@@ -8,7 +8,7 @@ Agreed 28 Nov 2026. Supporting research: [hoshigami-pain-points.md](hoshigami-pa
 |---|---|---|
 | 1. Permadeath switch | Done, tested (28 Nov 2026) | Open check: no story event relies on a death |
 | 2. Fewer battle clicks | Done for now (28 Nov 2026): Navigation OFF by default (ending a turn: 6 → 4 presses); no Move / Cancel box (a move: 3 → 2); no Use Item / Cancel box (an item: 4 → 3); menu opens on End when RAP is spent | User to play and judge; Attack / Cast CF boxes kept on purpose |
-| 3. No grinding | Steps 3a–3d done: EXP and DEV ×2, leftovers carry over, +50% catch-up, enemies scale to the party average (none above average + 2) | User to play a story stretch and judge the difficulty |
+| 3. No grinding | Steps 3a–3d done: EXP and DEV ×2, leftovers carry over, +50% catch-up, enemies scale to the party average (none above average + 2), base EXP at least 10 | User to play a story stretch and judge the difficulty |
 | 4. Coins A–D | Not started | — |
 | 5. Title subtitle | Not started | Decide the art ("Redux" or "Easy Type") |
 
@@ -56,6 +56,7 @@ EXP and devotion points (DEV):
 - A flat EXP multiplier (start at ×2).
 - Catch-up: characters below the party average earn extra, so stragglers and new recruits close the gap.
 - The same rules apply to DEV.
+- **Added 28 Nov 2026: everyone earns a decent amount.** The game gives far less EXP to a character who is above their target (base 4 at 4+ levels above, against 20 at the same level). Each base value is now at least 10, so with ×2 it's at least about 20 per action. Hitting stronger enemies still pays more.
 
 The multiplier, the level margin and the boss limit are **settings in the patch build**, so they can be tuned after playing.
 

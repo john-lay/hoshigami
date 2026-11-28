@@ -115,7 +115,7 @@ Found 28 Nov 2026. All addresses are the US release.
 ## The EXP formula (attacks): `8003cbe8(attacker, target)`
 
 - **EXP = base × bonus / 100 + random,** kept within 1–100.
-- **base** = a table at `8001773c`, indexed by **attacker level − target level**, clamped to −4…+4 (`8003cc98`):
+- **base** = a 9-byte table at `80017738`, indexed by **attacker level − target level**, clamped to −4…+4 (`8003cc98`; its twin `8003ced8`, used by `8003ce08`, reads the same table):
 
   | Attacker vs target | −4 or lower | −3 | −2 | −1 | 0 | +1 | +2 | +3 | +4 or higher |
   |---|---|---|---|---|---|---|---|---|---|
@@ -130,4 +130,13 @@ Found 28 Nov 2026. All addresses are the US release.
   - So the game already has a steep catch-up. The +50% catch-up bonus adds only a little, because one award gives at most one level.
   - **If top characters stall in play:** raise the table's low end (e.g. at least 10).
   - **If stragglers rise too fast:** set `CATCHUP = false`.
-- Not checked: whether DEV uses the same table.
+- Not checked: whether DEV uses the same table. The only code that reads it is `8003cc98` and `8003ced8`.
+
+## Step 3e: base EXP at least 10 (`patches/exp-table.js`)
+
+- **Decided 28 Nov 2026:** every table entry is raised to at least `EXP_MIN` = 10 (a setting); the high end is unchanged.
+  - The table becomes 100 80 60 40 20 10 10 10 10.
+  - With ×2, a character above their target still gets at least about 20 EXP per action, roughly 5 actions per level.
+- **Tested (LV65 save, Fazz 65 attacks Sandy 50, a kill; state `attacksandy`):**
+  - Original table: 12 EXP. New table: 22 EXP (both after ×2).
+  - Another run gave 52, from the occasional +16 in the random table.
