@@ -111,3 +111,23 @@ Found 28 Nov 2026. All addresses are the US release.
 - **Not yet checked:**
   - A real story battle and its cap values.
   - Whether "whole roster" is the right group. Benched low-level characters pull the average down. An option would be the average of the top N, where N = the deploy limit.
+
+## The EXP formula (attacks): `8003cbe8(attacker, target)`
+
+- **EXP = base × bonus / 100 + random,** kept within 1–100.
+- **base** = a table at `8001773c`, indexed by **attacker level − target level**, clamped to −4…+4 (`8003cc98`):
+
+  | Attacker vs target | −4 or lower | −3 | −2 | −1 | 0 | +1 | +2 | +3 | +4 or higher |
+  |---|---|---|---|---|---|---|---|---|---|
+  | base | 100 | 80 | 60 | 40 | 20 | 10 | 8 | 6 | 4 |
+
+- **bonus** = 100–150% (`8003cce8`). It depends on checks of the attacker (`80059874`, `8004d740`) that aren't identified yet.
+- **random** = a small value from a table at `80017744`: usually −1 to +3, occasionally 16. The row depends on `8004d338(attacker)`.
+- **Items:** `8003ce08` then (x + 3) / 4, which matches the 5–6 EXP a Healing Fruit gives (same level → 20 / 4).
+- **Effect on our changes:**
+  - With enemies at the party average, characters above the average earn little (4–10 base).
+  - Characters below the enemies' level earn a lot (60–100 base).
+  - So the game already has a steep catch-up. The +50% catch-up bonus adds only a little, because one award gives at most one level.
+  - **If top characters stall in play:** raise the table's low end (e.g. at least 10).
+  - **If stragglers rise too fast:** set `CATCHUP = false`.
+- Not checked: whether DEV uses the same table.
