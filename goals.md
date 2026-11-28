@@ -9,7 +9,7 @@ Agreed 28 Nov 2026. Supporting research: [hoshigami-pain-points.md](hoshigami-pa
 | 1. Permadeath switch | Done, tested (28 Nov 2026); story check done | — (optional: see which Leia scene plays with Permadeath OFF) |
 | 2. Fewer battle clicks | Done for now (28 Nov 2026): Navigation OFF by default (ending a turn: 6 → 4 presses); no Move / Cancel box (a move: 3 → 2); no Use Item / Cancel box (an item: 4 → 3); menu opens on End when RAP is spent | User to play and judge; Attack / Cast CF boxes kept on purpose |
 | 3. No grinding | Steps 3a–3e done: EXP and DEV ×2, leftovers carry over, +50% catch-up, enemies scale to the party average (none above average + 2), base EXP at least 10 | User to play a story stretch and judge the difficulty |
-| 4. Coins A–D | Not started | — |
+| 4. Coins A–D | Research done (see notes) | Decide 4C (random engraving off?) and which seals to add (4A) |
 | 5. Title subtitle | Not started | Decide the art ("Redux" or "Easy Type") |
 
 Details are under each goal below. How things work is in [docs/notes/](docs/notes/).
@@ -73,7 +73,12 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
   2. Add a line of help text for each stat (MCP, CPC, RC, RNG, AOE, SR, POT) where it appears.
   3. Preview the engraving result before you commit.
 
-To find out first: whether PS1 engraving is random, where the shop lists are stored, and how a coin's MCP grows.
+**Research (28 Nov 2026), details in [docs/notes/coins.md](docs/notes/coins.md):**
+- **Engraving on PS1 is random.** There's a 3–12.5% chance of an unexpected result, with one seal or two, so 4C applies.
+- **The game already previews the result** before you confirm. 4D step 3 exists already.
+- **Seal shop stock** is 6 tiers of item-ID lists in SHOP.BIN. Night, Halo, Light, Darkness and others are never sold, so 4A is a data change.
+- **MCP never grows from use, only from engraving**, up to a hidden potential that never changes.
+- **Still open:** what decides the shop tier; what the engraving "mode" means; whether removing the randomness also removes Forbidden coins; shop coins' starting MCP and CPC (for 4B).
 
 ### 5. Title screen with a subtitle
 - Add a subtitle under the HOSHIGAMI logo. The candidates are **"Redux"**, **"Easy Type"** and **"Plus"**.
