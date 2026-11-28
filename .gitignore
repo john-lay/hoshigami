@@ -13,3 +13,5 @@ tools/duckstation/
 *.xdelta
 *.bin
 *.iso
+out/
+states/
