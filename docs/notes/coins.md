@@ -65,6 +65,20 @@ Found 28 Nov 2026 with the LV65 save (Aus coin shop, states `coinshop`, `engrave
   - **Trade-off:** it also removes the lucky outcomes, and possibly the only way to get Forbidden coins. That needs checking before deciding.
 - **Still to find out:** what the mode values mean (seal count? seal kind?).
 
+### What the random result does, and Forbidden coins (checked 28 Nov 2026)
+
+- **The random branch** (`800e9890`–`800e9b94`):
+  1. copies the coin;
+  2. picks a **new element** from a weighted table (`800f93c0`, rand % 1000);
+  3. changes the **level**: +1 with a 50% chance, −1 with 20%, unchanged with 30%, kept within 0 and the element's top level (`800f6d3c`);
+  4. if the new coin is at its **top level** (`80057450`, SLUS: level 5 for elemental coins, i.e. the Forbidden tier), sets CPC and POT equal to MCP, but only keeps the result when **MCP ≥ 160**; otherwise it re-initialises the stats (`800e96ac`);
+  5. cancels the surprise if the new MCP would exceed the old coin's potential.
+- So a lucky roll can turn a level 4 coin with MCP ≥ 160 into a Forbidden coin. That's the same rule Remix documents. But the roll is far more often a sideways move or a step down: a different element, or level −1.
+- **Forbidden coins don't depend on the roll.** There are two other routes:
+  - **Normal level-up through engraving.** `800e8f5c` (SHOP.BIN) allows elemental coins to go up to level 5. From level 4 it needs the thresholds for potential, MCP, RNG, AOE and POT from the level table, plus CPC and RC low enough (`800e9360`).
+  - **Tower of Vugtis drops** (from the walkthrough): Galema on floors 16–20, Greamu on floors 81–85.
+- **Conclusion:** turning the random result off (`800e988c` → `sw zero, 256(s4)`) makes every engraving match its preview. Forbidden coins stay reachable by levelling up and by Tower drops. What's lost is only the lucky shortcut, which skips the other thresholds when MCP is at least 160.
+
 ## Seal shop stock (goal 4A)
 
 - **Built by `800e5e60` (SHOP.BIN)** from a table at **`800f6d54`**: one list per **tier** of 32 halfword item IDs (64 bytes each). The tier is at shop struct +120; this save is on tier 5.

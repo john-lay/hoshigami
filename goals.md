@@ -78,7 +78,8 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
 - **The game already previews the result** before you confirm. 4D step 3 exists already.
 - **Seal shop stock** is 6 tiers of item-ID lists in SHOP.BIN. Night, Halo, Light, Darkness and others are never sold, so 4A is a data change.
 - **MCP never grows from use, only from engraving**, up to a hidden potential that never changes.
-- **Still open:** what decides the shop tier; what the engraving "mode" means; whether removing the randomness also removes Forbidden coins; shop coins' starting MCP and CPC (for 4B).
+- **Forbidden coins don't depend on the random roll.** They can still be reached by a normal level-up once the stats are high enough, and from Tower of Vugtis drops. Turning the randomness off only removes a lucky shortcut (and the unlucky outcomes).
+- **Still open:** what decides the shop tier; what the engraving "mode" means; shop coins' starting MCP and CPC (for 4B).
 
 ### 5. Title screen with a subtitle
 - Add a subtitle under the HOSHIGAMI logo. The candidates are **"Redux"**, **"Easy Type"** and **"Plus"**.
