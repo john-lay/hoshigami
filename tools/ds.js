@@ -16,6 +16,14 @@
 //   node tools/ds.js load <name>       load it (boots into it if not running)
 //   node tools/ds.js states            list saved states
 //   node tools/ds.js hotkey <name>     press a DuckStation hotkey, e.g. TogglePause
+//   node tools/ds.js dump <name>       save all 2 MB of RAM to out/ram/<name>.bin
+//   node tools/ds.js diff <a> <b> [c]  bytes that differ (with c: changed, then changed back)
+//   node tools/ds.js peek <addr> [len hex]   read RAM, e.g. peek 800ff82c 10
+//   node tools/ds.js poke <addr> <hex>       write RAM, e.g. poke 800ff82f 01
+//   node tools/ds.js watch <addr> <w|r|a> [len] [secs] [-- press steps]
+//       stop when the game writes/reads the address; prints where in the code
+//   node tools/ds.js dis <addr> [count]      disassemble count instructions (default 32)
+//   node tools/ds.js func <addr>             disassemble the whole function containing addr
 //
 // press briefly takes keyboard focus for the DuckStation window, then gives it back.
 // Paths are fixed to this repo's layout (tools/duckstation, game/).
@@ -343,13 +351,150 @@ function states() {
   }
 }
 
+// RAM dumps over DuckStation's GDB server (out/ram/<name>.bin, 2 MB from 0x80000000).
+const RAM_DIR = path.join(ROOT, "out", "ram");
+
+function ramPath(name) {
+  if (!name || !/^[\w.-]+$/.test(name)) { console.error("give a dump name (letters, digits, - _ .)"); process.exit(1); }
+  return path.join(RAM_DIR, `${name}.bin`);
+}
+
+async function dump(name) {
+  const out = ramPath(name);
+  if (!pid()) { console.error("not running"); process.exit(1); }
+  const { Gdb, RAM_BASE, RAM_SIZE } = require("./gdb.js");
+  const g = new Gdb(Number(SETTINGS.Debug.GDBServerPort));
+  await g.connect();
+  try {
+    const ram = await g.read(RAM_BASE, RAM_SIZE);
+    fs.mkdirSync(RAM_DIR, { recursive: true });
+    fs.writeFileSync(out, ram);
+  } finally {
+    g.close(); // disconnecting lets the game run again
+  }
+  console.log(`dumped ${path.relative(ROOT, out)}`);
+}
+
+function parseAddr(s) {
+  const a = parseInt(String(s).replace(/^0x/i, ""), 16);
+  if (!(a >= 0x80000000 && a < 0x80200000)) { console.error(`bad RAM address '${s}' (80000000-801fffff)`); process.exit(1); }
+  return a;
+}
+
+async function withGdb(fn) {
+  if (!pid()) { console.error("not running"); process.exit(1); }
+  const { Gdb } = require("./gdb.js");
+  const g = new Gdb(Number(SETTINGS.Debug.GDBServerPort));
+  await g.connect();
+  try { return await fn(g); } finally { g.close(); }
+}
+
+const h8 = (v) => (v >>> 0).toString(16).padStart(8, "0");
+
+async function peek(addr, len = "10") {
+  const a = parseAddr(addr), n = parseInt(len, 16);
+  const b = await withGdb((g) => g.read(a, n));
+  for (let o = 0; o < n; o += 16) console.log(h8(a + o), b.slice(o, o + 16).toString("hex").match(/../g).join(" "));
+}
+
+async function poke(addr, hex) {
+  const a = parseAddr(addr);
+  if (!/^([0-9a-f]{2})+$/i.test(hex || "")) { console.error("give bytes as hex, e.g. 01 or 0100"); process.exit(1); }
+  await withGdb((g) => g.write(a, Buffer.from(hex, "hex")));
+  console.log(`wrote ${hex} at ${h8(a)}`);
+}
+
+// watch <addr> <w|r|a> [len] [timeout secs] [-- press steps...]
+async function watch(args) {
+  const sep = args.indexOf("--");
+  const steps = sep >= 0 ? args.slice(sep + 1) : [];
+  const [addr, kind = "w", len = "1", timeout = "30"] = sep >= 0 ? args.slice(0, sep) : args;
+  const a = parseAddr(addr);
+  if (!["w", "r", "a"].includes(kind)) { console.error("kind must be w, r or a"); process.exit(1); }
+  await withGdb(async (g) => {
+    await g.watch(kind, a, Number(len));
+    const stopped = g.cont(Number(timeout) * 1000);
+    if (steps.length) {
+      // Press buttons from a separate process while the CPU runs.
+      spawn(process.execPath, [__filename, "press", ...steps], { stdio: "ignore" });
+    }
+    let reply;
+    try { reply = await stopped; } catch {
+      console.error(`no ${kind} access to ${h8(a)} within ${timeout}s`);
+      await g.send("\x03").catch(() => {}); // interrupt so we can clear the watchpoint
+      await g.watch(kind, a, Number(len), false).catch(() => {});
+      return;
+    }
+    const r = await g.regs();
+    console.log(`stopped (${reply}) on ${kind} ${h8(a)}`);
+    console.log(`pc ${h8(r.pc)}  ra ${h8(r.ra)}  sp ${h8(r.sp)}`);
+    console.log(["v0", "v1", "a0", "a1", "a2", "a3", "s0", "s1", "s2", "s3"].map((n) => `${n} ${h8(r[n])}`).join("  "));
+    const { listing } = require("./mips.js");
+    console.log(listing(await g.read(r.pc - 0x20, 0x40), r.pc - 0x20, r.pc));
+    await g.watch(kind, a, Number(len), false);
+  });
+}
+
+async function disCmd(addr, count = "32") {
+  const a = (parseAddr(addr) & ~3) >>> 0, n = Number(count) * 4;
+  const { listing } = require("./mips.js");
+  console.log(listing(await withGdb((g) => g.read(a, n)), a));
+}
+
+// Find the function containing addr: scan back to its "addiu sp, sp, -N" and
+// list forward to its "jr ra" (plus the delay slot).
+async function func(addr) {
+  const a = (parseAddr(addr) & ~3) >>> 0;
+  const { listing } = require("./mips.js");
+  await withGdb(async (g) => {
+    const back = await g.read(a - 0x2000, 0x2000);
+    let start = null;
+    for (let o = back.length - 4; o >= 0; o -= 4) {
+      const w = back.readUInt32LE(o);
+      if ((w >>> 16) === 0x27bd && (w & 0x8000)) { start = a - 0x2000 + o; break; }
+    }
+    if (start === null) { console.error("no function start within 0x2000 bytes"); return; }
+    const fwd = await g.read(start, 0x3000);
+    let end = fwd.length;
+    for (let o = a - start; o + 4 <= fwd.length; o += 4) {
+      if (fwd.readUInt32LE(o) === 0x03e00008) { end = o + 8; break; } // jr ra
+    }
+    console.log(`function at ${h8(start)} (${(end / 4) | 0} instructions)`);
+    console.log(listing(fwd.slice(0, end), start, a));
+  });
+}
+
+// diff a b      bytes that differ between a and b
+// diff a b c    bytes where a == c but b differs (changed, then changed back)
+function diff(names, max = 200) {
+  const [a, b, c] = names.map((n) => fs.readFileSync(ramPath(n)));
+  const hits = [];
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i] && (!c || a[i] === c[i])) hits.push(i);
+  }
+  const hex = (v) => v.toString(16).padStart(2, "0");
+  for (const i of hits.slice(0, max)) {
+    const addr = (0x80000000 + i).toString(16);
+    console.log(`${addr}  ${hex(a[i])} -> ${hex(b[i])}${c ? ` -> ${hex(c[i])}` : ""}`);
+  }
+  console.log(`${hits.length} byte(s) ${c ? "changed and changed back" : "differ"}${hits.length > max ? ` (first ${max} shown)` : ""}`);
+}
+
 const [cmd, ...rest] = process.argv.slice(2);
 const cmds = { setup, start: () => start(rest[0]), stop, status, log: () => log(rest), shot: () => shot(rest[0]),
   wait: () => wait(rest[0]), "wait-log": () => waitLog(rest[0], rest[1]), press: () => press(rest),
   hotkey: () => { hotkey(rest[0]); console.log(`hotkey: ${rest[0]}`); },
-  save: () => save(rest[0]), load: () => load(rest[0]), states };
+  save: () => save(rest[0]), load: () => load(rest[0]), states,
+  dump: () => dump(rest[0]).catch((e) => { console.error(e.message); process.exit(1); }),
+  diff: () => diff(rest),
+  peek: () => peek(rest[0], rest[1]).catch(fail),
+  poke: () => poke(rest[0], rest[1]).catch(fail),
+  watch: () => watch(rest).catch(fail),
+  dis: () => disCmd(rest[0], rest[1]).catch(fail),
+  func: () => func(rest[0]).catch(fail) };
+function fail(e) { console.error(e.message); process.exit(1); }
 if (!cmds[cmd]) {
-  console.log(fs.readFileSync(__filename, "utf8").split("\n").slice(1, 22).join("\n").replace(/^\/\/ ?/gm, ""));
+  console.log(fs.readFileSync(__filename, "utf8").split("\n").slice(1, 30).join("\n").replace(/^\/\/ ?/gm, ""));
   process.exit(cmd ? 1 : 0);
 }
 cmds[cmd]();

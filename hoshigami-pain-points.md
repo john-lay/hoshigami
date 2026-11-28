@@ -258,7 +258,9 @@ Research notes for a possible PS1 ROM hack. Compiled 27 Nov 2026.
 
 ---
 
-## 4. Candidate goals for a hack
+## 4. Ideas from the research (not goals)
+
+*These are ideas taken from player reviews and guides, not agreed goals. The agreed goals are in [goals.md](goals.md).*
 
 ### Quality of life (Remix shows these work)
 - [ ] Difficulty option, or a gentler default

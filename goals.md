@@ -1,0 +1,76 @@
+# Hoshigami hack: goals
+
+Agreed 28 Nov 2026. Supporting research: [hoshigami-pain-points.md](hoshigami-pain-points.md).
+
+## Why
+
+The game is interesting and worth playing in depth, but the grinding and the number of menu clicks get in the way. This hack is about enjoying the game, not replacing it.
+
+## How we know it's working
+
+- **Main test: play the story from start to end with no optional battles.** That means no Tower of Trial trips and no grinding.
+- **Difficulty target: a fair challenge.** Tactics still matter, without needing to grind. If it doesn't feel right in play, we review it and adjust (see goal 3).
+
+## Goals
+
+### 1. Permadeath can be switched off
+- Add a **Permadeath ON/OFF** row to the Settings screen, **OFF by default**. If a new row turns out not to be feasible, use the fallback: change the **Vibration** row into the permadeath switch.
+- With permadeath off, fallen characters come back after the battle, as in Remix's Easy mode.
+- Still to decide: what state they come back in (for example full HP, or 1 HP).
+
+### 2. Fewer menu clicks in battle
+- Make **Navigation: Off** the default. The setting already exists and removes most confirmations.
+- Remove the prompts that remain even with Navigation off.
+- After a character overspends their action points (RAP), skip straight to the end-of-turn choice instead of showing the full action menu.
+- Measure it as button presses for a typical turn, before and after.
+
+### 3. No grinding: more EXP and fairer enemies
+Enemies:
+- Ordinary story enemies scale to the party's **average** level instead of its highest, still up to each battle's cap. They can optionally sit one level lower.
+- Bosses are at most **party average + 2** levels.
+
+EXP and devotion points (DEV):
+- Leftover EXP carries over on level-up instead of being lost.
+- A flat EXP multiplier (start at ×2).
+- Catch-up: characters below the party average earn extra, so stragglers and new recruits close the gap.
+- The same rules apply to DEV.
+
+The multiplier, the level margin and the boss limit are **settings in the patch build**, so they can be tuned after playing.
+
+To confirm in the PS1 code first: that enemies really scale to the highest character up to the cap, how bosses get their level, and where each battle's cap is stored.
+
+### 4. Mages and coins
+- **A. Rare seals during the story.**
+  - First, shops stock key seals (Night, Halo, Shadow and others) as the story progresses. This keeps the main test passable.
+  - Later, story battles drop those seals about a chapter before they reach the shops, as a reward.
+- **B. Stronger early coins:** starting coins get 2–3 casts per battle instead of about 1.
+- **C. Predictable engraving:** two-seal engraving gives its listed result every time. This applies only if the PS1 version has the random coin-type change; that's confirmed for Remix but still needs checking on PS1.
+- **D. Explain coins in the game,** in three steps, each tried before the next:
+  1. Show a coin's maximum MCP potential.
+  2. Add a line of help text for each stat (MCP, CPC, RC, RNG, AOE, SR, POT) where it appears.
+  3. Preview the engraving result before you commit.
+
+To find out first: whether PS1 engraving is random, where the shop lists are stored, and how a coin's MCP grows.
+
+### 5. Title screen with a subtitle
+- Add a subtitle under the HOSHIGAMI logo. The candidates are **"Redux"**, **"Easy Type"** and **"Plus"**.
+- The Remix title screen is the inspiration, but the artwork will be our own.
+- Who draws it is still to be decided. The new image has to fit the original's size and colour limits (probably the PS1's TIM image format).
+
+## Not goals for now
+
+- **Rebalancing late-game magic, or melee.** It's a candidate for the difficulty review if upgraded magic feels too strong once enemies are weaker.
+- **A separate coin guide outside the game.** Goal 4D covers this inside the game instead.
+- **Everything else in section 4 of the research doc.** Those are ideas from player sentiment, not agreed goals.
+
+## How it ships
+
+- Only as patches against the Redump-verified US disc (SLUS-01375), never as a disc image:
+  - xdelta for release
+  - PPF for soft-patching in emulators
+  - a PSP/Vita EBOOT build
+- It's built one small step at a time: build a piece, play it, adjust, then the next.
+
+## Next
+
+Plan the order of the work. Each goal needs research in the game's code first, and some of it is shared (for example, finding the Settings screen's data serves both goals 1 and 2).
