@@ -8,7 +8,7 @@ Agreed 28 Nov 2026. Supporting research: [hoshigami-pain-points.md](hoshigami-pa
 |---|---|---|
 | 1. Permadeath switch | Done, tested (28 Nov 2026) | Open check: no story event relies on a death |
 | 2. Fewer battle clicks | Done for now (28 Nov 2026): Navigation OFF by default (ending a turn: 6 → 4 presses); no Move / Cancel box (a move: 3 → 2); no Use Item / Cancel box (an item: 4 → 3); menu opens on End when RAP is spent | User to play and judge; Attack / Cast CF boxes kept on purpose |
-| 3. No grinding | Steps 3a–3c done: EXP and DEV ×2, leftovers carry over, +50% catch-up below the party average | User to try; then enemy levels |
+| 3. No grinding | Steps 3a–3d done: EXP and DEV ×2, leftovers carry over, +50% catch-up, enemies scale to the party average (none above average + 2) | User to play a story stretch and judge the difficulty |
 | 4. Coins A–D | Not started | — |
 | 5. Title subtitle | Not started | Decide the art ("Redux" or "Easy Type") |
 
@@ -59,7 +59,7 @@ EXP and devotion points (DEV):
 
 The multiplier, the level margin and the boss limit are **settings in the patch build**, so they can be tuned after playing.
 
-To confirm in the PS1 code first: that enemies really scale to the highest character up to the cap, how bosses get their level, and where each battle's cap is stored.
+**Confirmed in the code (28 Nov 2026):** enemies were raised so the lowest matches the highest party member, all by the same amount, limited by a per-battle boost cap (0 on Tower floors). Bosses have no special rule; they keep their lead over the others. See [docs/notes/exp.md](docs/notes/exp.md).
 
 ### 4. Mages and coins
 - **A. Rare seals during the story.**

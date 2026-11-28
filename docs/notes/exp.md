@@ -81,3 +81,33 @@ Found 28 Nov 2026. All addresses are the US release.
 - **Tested 28 Nov 2026 (LV65 save, Fazz 65, Sandy 50 deployed):**
   - Fazz is above the average of 57.5: the awards were ×2 (12 EXP, 4 DEV).
   - With Sandy set to 80 (average 72.5): the awards were ×3, e.g. 18 EXP and 6 DEV from bases of 6 and 2.
+
+## Enemy levels
+
+- **Enemy roster records** (in the slots after the party) are written by **DMA** from the battle data when a battle is chosen, so CPU watchpoints don't see them.
+  - Their base level is in that data. Tower floor 10 enemies are level 4; floor 15 enemies are level 6.
+- **Scaling happens in battle setup `80043f58` (SLUS),** called from `800447cc`. The loop is at `8004401c`:
+  - **highest** = the highest level among player units (flag 0x10, not 0x1000), across the **whole roster**, deployed or not;
+  - **lowest** = the lowest enemy level;
+  - delta = highest − lowest, capped by this battle's **boost cap**: halfword +16 of the battle data `*(80094e78)`. It's a limit on the boost, not on the level.
+  - Every enemy gets delta forced level-ups (`8003c778(unit, 1)`), so the enemies keep their spread: a boss stays as far above the others as it started.
+- **Tower of Trial floors have a cap of 0, so Tower enemies never scale.**
+- This confirms the research doc's "scale to the highest character, up to a cap", with the detail that the cap limits the boost.
+
+## Step 3d: scale to the average, nothing above average + 2 (`patches/enemy-levels.js`)
+
+- The same 65 words, rewritten:
+  - average = the mean level of the same player units;
+  - delta = (average − `ENEMY_MARGIN`) − lowest enemy level, capped by the battle's cap as before;
+  - each enemy gets min(delta, average + `BOSS_MARGIN` − its level) level-ups.
+- **Effect:** ordinary enemies end up at about the average. No enemy is *raised* above average + 2, bosses included. An enemy whose base level is already above that keeps it, because levels can't go down.
+- **Where the ceiling is kept:** 36(sp), the unused padding word of the 40-byte frame. The level-up calls clobber the temporary registers.
+- **Settings:** `ENEMY_MARGIN` (0, or 1 for one level lower) and `BOSS_MARGIN` (2).
+- **Tested 28 Nov 2026 (LV65 save):** I started Tower floor 10, stopped at `800440b0` and set the battle's cap to 99 (it's 0 on the Tower).
+  - The roster average is (65+50+61+62+65+65+52+65+64+64) / 10 = 61.
+  - All six enemies went from level 4 to **61**.
+  - With one enemy's base raised to 10 first, that enemy stopped at **63** (61 + 2) instead of 67.
+  - The battle then started normally.
+- **Not yet checked:**
+  - A real story battle and its cap values.
+  - Whether "whole roster" is the right group. Benched low-level characters pull the average down. An option would be the average of the top N, where N = the deploy limit.
