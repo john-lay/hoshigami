@@ -17,9 +17,16 @@
 
 (Plus moving the cursor to End.)
 
-## Prompts that remain with Navigation OFF (to look at next)
+## Every action with Navigation OFF (checked 28 Nov 2026, LV65 save, Tower floor 1)
 
-- **Attack:** after picking the target there is an **Attack / Cancel** box showing hit % and damage, then the RAP gauge.
-- **RAP gauge:** the gauge always shows its help text ("Expend how much of the RAP meter? …").
-- **Facing:** asked at the end of every turn.
-- Still to check: Move, Item and CF (coin) flows.
+| Action | Steps (each one is a press) | Prompt that could go |
+|---|---|---|
+| Move | Move → pick tile → **Move / Cancel** | the Move / Cancel box |
+| Attack | Attack → pick target → **Attack / Cancel** (shows hit % and damage) → timing bar ("Shoot ON", press for a critical; Triangle seems to toggle it) | the Attack / Cancel box (but it's the only place hit % and damage are shown) |
+| Item | Item → pick item → pick target → **Use Item / Cancel** (shows effect) | the Use Item / Cancel box |
+| CF (coin spell) | CF → pick spell → pick target → **Cast CF / Cancel** (shows hit % and effect) | the Cast CF / Cancel box |
+| End (Defend) | End → Defend → RAP gauge (always shows its help text) → facing | the help text; perhaps skip the gauge when nothing is left to spend |
+
+- After Move, Item or CF the unit goes straight back to its action menu. There's no RAP gauge until End.
+- Not enough RAP for a spell gives a message box ("You do not have sufficient RAP points.") that has to be dismissed.
+- **Goal 2's "overspent RAP" idea:** when RAP runs out, the game still shows the full action menu, even though only End is useful. Skipping straight to End would save a cursor move and a press.
