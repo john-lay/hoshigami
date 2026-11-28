@@ -85,6 +85,37 @@ Each table has 5 entries and 3 spare bytes after them:
 - The parent screen object is at `800ff7d8`: +16/+18 = x/y (20, 50); +0x40 = values-column row; +0x44 = direction.
 - **Live test (28 Nov 2026):** the 7-row label list, plus heights 94 → 109 and 108 → 123. Both boxes grew by one row, "Set to Default" fits, and the values panel shows an empty line level with Permadeath. Screenshot: `out/shots/x7f.png` (not committed).
 
+## Saved settings word and defaults
+
+- **`80097540` holds the settings packed into one word** (in the main program's data):
+
+  | Bits | Setting |
+  |---|---|
+  | 2–4 | Cursor Speed (stored as 5 − value) |
+  | 5–7 | Message Speed |
+  | 8 | Navigation |
+  | 9 | Vibration |
+  | 10 | Sound |
+
+  Other bits are used elsewhere (0, 1, 11 and 13 by GAME.BIN). **Permadeath uses bit 14**, with 1 = ON. No code on the disc was seen to touch it, but that's still to be confirmed during a battle.
+- **`800f34a0`** packs the menu into the word when you leave. **`800f37f4`** unpacks it when the menu opens.
+- **`800f3428` (Set to Default)** copies the defaults from **`80010dfc`** (`0x046c`, in SLUS_013.75).
+- **Cross on the left menu** is handled at `800f2150`: row == 5 (now 6) opens the "Proceed?" Set to Default prompt; any other row moves into the values column.
+- **`800f2234`** applies side effects after a change: row 3 calls the vibration code; row 4 calls the sound mode code.
+
+## Status: Permadeath row done (patches/permadeath-row.js)
+
+Tested on a fresh boot from the patched disc (28 Nov 2026):
+- 7 rows, with taller boxes.
+- ON/OFF for Permadeath, using Vibration's text slot.
+- The cursor wraps correctly in both columns, and Set to Default is on row 6.
+- The setting survives leaving and re-entering the menu (bit 14).
+- Set to Default sets it to OFF, and a new game starts with it OFF.
+
+**The setting has no effect on battles yet.**
+
+**Workflow note:** save states hold RAM, including `MAP.BIN`'s code. After rebuilding, either boot fresh, or load a state and run `node tools/build.js --ram`.
+
 ## Adding a 6th row (Permadeath): what's known
 
 - The settings byte, choices, spacing and width all have spare slots.
