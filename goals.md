@@ -6,7 +6,7 @@ Agreed 28 Nov 2026. Supporting research: [hoshigami-pain-points.md](hoshigami-pa
 
 | Goal | Status | Next |
 |---|---|---|
-| 1. Permadeath switch | Done, tested (28 Nov 2026) | Open checks: memory card save, MAP.BIN space on the world map |
+| 1. Permadeath switch | Done, tested (28 Nov 2026) | Open check: no story event relies on a death |
 | 2. Fewer battle clicks | Not started | Make Navigation Off the default |
 | 3. No grinding | Not started | Confirm how enemy levels and battle caps work in the code |
 | 4. Coins A–D | Not started | — |
@@ -34,10 +34,8 @@ The game is interesting and worth playing in depth, but the grinding and the num
 - The Settings row is in `patches/permadeath-row.js`; the battle effect is in `patches/permadeath-battle.js`.
 - Fallen characters come back at **full HP**, with their equipment and coins.
 - Commanders falling still means game over, as in the original.
-- Open checks:
-  - the setting survives saving to and loading from a memory card
-  - the patch's new code in MAP.BIN doesn't clash with the world map, which loads the same file
-  - no story event relies on a character having died
+- Checked: the setting survives saving to and loading from a memory card. The world map check found a hang, which is now fixed: version 2 of the row patch keeps all its code inside existing functions.
+- Open check: no story event relies on a character having died.
 - Notes: [docs/notes/settings-menu.md](docs/notes/settings-menu.md), [docs/notes/battle-death.md](docs/notes/battle-death.md).
 
 ### 2. Fewer menu clicks in battle

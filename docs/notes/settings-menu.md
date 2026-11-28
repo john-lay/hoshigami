@@ -69,7 +69,10 @@ Each table has 5 entries and 3 spare bytes after them:
   1. I wrote "Permadeath" at `800fd000` and a new list at `800fd010` (5 settings, Permadeath, Set to Default, end marker).
   2. I patched `800f26ac` to `addiu v1, v1, -12272` and `800f2670` to `li v1, 7`, then re-entered the menu.
   3. Result: 7 rows drawn, and the cursor moves through all 7. **The box did not grow**, so "Set to Default" hangs off the bottom. The box size is set elsewhere.
-- **Free-space candidate:** `800fc4f8`–`800ff1ac` (11,696 bytes) is zero in MAP.BIN and stayed zero in every RAM dump taken on the Settings screen. Other screens that use MAP.BIN still need checking before relying on it.
+- **Not free space (found 28 Nov 2026):** `800fc4f8`–`800ff1ac` is zero in the MAP.BIN file but is a work and load buffer at run time.
+  - Version 1 of the patch put its code at `800fd000`. After loading a late-game save, the world map overwrote `800fd088`, and leaving Settings then hung the game.
+  - No CPU watchpoint caught the write, so it was probably a DMA transfer.
+  - **Don't put patch code or data in zero areas of a file.** Rewrite existing functions to make room instead.
 
 ## Boxes and screen setup
 
@@ -111,6 +114,23 @@ Tested on a fresh boot from the patched disc (28 Nov 2026):
 - The cursor wraps correctly in both columns, and Set to Default is on row 6.
 - The setting survives leaving and re-entering the menu (bit 14).
 - Set to Default sets it to OFF, and a new game starts with it OFF.
+
+**Version 2 (28 Nov 2026): rebuilt without the "free" buffer.** All new code and data now live inside three rewritten Settings functions:
+
+| Address | Was | Now holds |
+|---|---|---|
+| `800f3428` | Set to Default | Loads the defaults word, then a **shared unpack body** at `800f3434` |
+| `800f34a0` | pack | A compact pack that includes bit 14, then the end of the unpack body at `800f3514` |
+| `800f37f4` | unpack | Loads the settings word and jumps to the shared body, then the row-5 helper (`800f3800`), the label (`800f3818`), the label list (`800f3824`) and the value table (`800f3844`) |
+
+- The two table loads that used `lui …, 0x8010` now use `0x800f`.
+- The shared body also writes the Vibration copy at `800ff828`, which the original unpack didn't. That's harmless, because it's the same value.
+- **Tested from a fresh boot with the LV65 save:**
+  - Settings opens from the world map and draws correctly.
+  - Permadeath ON → leaving the menu → no hang.
+  - Saved to the card, rebooted, loaded: the word is `0x4784` and the menu shows ON.
+  - Set to Default gives the original defaults with Permadeath OFF (`0x046c`).
+  - All patched bytes are still intact in RAM afterwards.
 
 **Battles read it too:** `patches/permadeath-battle.js` keeps fallen members when it's OFF. See battle-death.md.
 
