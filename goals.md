@@ -100,6 +100,28 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
   - a PSP/Vita EBOOT build
 - It's built one small step at a time: build a piece, play it, adjust, then the next.
 
-## Next
+## Next (updated 28 Nov 2026, end of session)
 
-Plan the order of the work. Each goal needs research in the game's code first, and some of it is shared (for example, finding the Settings screen's data serves both goals 1 and 2).
+### 1. Play-test (you)
+Play a stretch of the story with no optional battles. Boot the .cue in DuckStation; the PPF next to it holds every patch. Watch for:
+- **Battles:** do they feel fair now that enemies scale to the party average? (Not yet seen in a real story battle.)
+- **Levelling:** does everyone level at a decent pace, or do stragglers shoot up too fast? Lever: `CATCHUP` in exp-awards.js. If top characters stall: `EXP_MIN` in exp-table.js.
+- **Confirmations:** do you miss the Move / Use Item boxes?
+
+### 2. Decisions waiting on you
+- **4C:** turn random engraving off? Recommended. Forbidden coins stay reachable by levelling up and from Tower drops.
+- **4A:** which rare seals should shops sell (Night, Halo, Light, Darkness, crests…), and from which stage of the story?
+- **4B:** how many casts per battle a starting coin should give (the goal says 2–3).
+- **5:** the subtitle wording ("Redux", "Easy Type", "Plus") and who draws it.
+- **After play-testing:** should the enemy average use the whole roster (as now) or only the top N characters?
+
+### 3. Open research
+- What decides the seal shop's stock tier (story progress?), and where the coin shop's stock table is.
+- What the engraving "mode" (shop struct +240) means.
+- Shop coins' starting MCP and CPC (needed for 4B).
+- Whether DEV uses the same level-difference table as EXP.
+- The per-battle enemy level caps in story battles.
+- Optional: which Leia scene plays with Permadeath OFF.
+
+### 4. Not yet built
+- **The release pipeline:** an xdelta against the Redump Track 1 (EDC/ECC regenerated), a PPF, and a PSP/Vita EBOOT tested on POPS.
