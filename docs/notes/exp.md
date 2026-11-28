@@ -41,3 +41,25 @@ Found 28 Nov 2026. All addresses are the US release.
   - The catch-up bonus for characters below the party average.
   - Enemy levels.
   - Forced level-ups weren't tested; the max(…, 0) is there for them.
+
+## DEV (devotion points)
+
+- **Unit fields:**
+  - +0x30 = DEV (word), 0–99.
+  - +0x64 = deity (halfword).
+  - +0x58 + deity = rank with that deity (byte), at most 16.
+- **It's awarded exactly like EXP:**
+  - The amount goes in the battle object at +104.
+  - The pop-up task branch at `800f6580` gives no DEV once the rank is 16, and makes the "N DEV" text (type 3).
+  - The award task adds it at `800f71cc`.
+  - The rank-up check is `8003d144(unit)`: at DEV ≥ 100 and rank < 16 it does rank + 1, **DEV = 0**, and clears unit flag 0x4000.
+- An item use (Healing Fruit) gives 2 DEV as well as its EXP.
+
+## Step 3b: DEV ×2 and leftover DEV carries over
+
+- `patches/exp-multiplier.js` now has a second patch, for DEV (`800f6584`). **Setting:** `DEV_SHIFT`.
+- `patches/exp-carryover.js` now has a second patch: the rank-up keeps DEV − 100 (`8003d168`).
+- **Tested 28 Nov 2026 (LV65 save, Healing Fruit on Fazz):**
+  - Unpatched: +6 EXP, +2 DEV.
+  - Patched: "12 Exp" then "4 DEV", and Fazz's EXP and DEV went up by 12 and 4.
+  - From 98 DEV: rank 2 → 3, with 2 DEV left over.

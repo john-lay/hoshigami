@@ -7,6 +7,10 @@
 // The rewrite keeps the same logic but sets EXP = max(EXP - 100, 0). The max() matters
 // for forced level-ups (force = 1, from events), where EXP can be below 100.
 // The level-99 path no longer rewrites the level to 99 (it can't be above 99 anyway).
+//
+// DEV: 8003d144(unit) is the rank-up check. Unit +0x30 = DEV (word), rank = byte
+// unit+0x58+deity (deity = unit+0x64), at most 16. At DEV >= 100: rank + 1, DEV = 0.
+// The rewrite keeps DEV - 100 (never negative: this check is never forced).
 
 const { word } = require("../tools/patchlib.js");
 
@@ -64,6 +68,25 @@ module.exports = {
         0x02002021, // move a0, s0
         jal(0x8004d338),
         0xae08002c, // sw   t0, 44(s0)          EXP = leftover
+      ),
+    },
+    {
+      addr: 0x8003d168, why: "DEV rank-up: keep leftover DEV (DEV - 100, not 0)",
+      from: word(
+        0x8ca20030, // lw   v0, 48(a1)          DEV
+        0x00000000, // nop
+        0x28420064, // slti v0, v0, 100
+        0x1440000b, // bne  v0, zero, 8003d1a4   not enough: return 0
+        0x24020001, // li   v0, 1
+        0xaca00030, // sw   zero, 48(a1)        DEV = 0
+      ),
+      to: word(
+        0x8ca80030, // lw   t0, 48(a1)          DEV
+        0x24020001, // li   v0, 1               (8003d1a4 sets 0 itself)
+        0x29090064, // slti t1, t0, 100
+        0x1520000b, // bne  t1, zero, 8003d1a4   not enough: return 0
+        0x2508ff9c, // addiu t0, t0, -100
+        0xaca80030, // sw   t0, 48(a1)          DEV = leftover
       ),
     },
   ],

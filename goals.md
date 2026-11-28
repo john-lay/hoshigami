@@ -8,7 +8,7 @@ Agreed 28 Nov 2026. Supporting research: [hoshigami-pain-points.md](hoshigami-pa
 |---|---|---|
 | 1. Permadeath switch | Done, tested (28 Nov 2026) | Open check: no story event relies on a death |
 | 2. Fewer battle clicks | Done for now (28 Nov 2026): Navigation OFF by default (ending a turn: 6 → 4 presses); no Move / Cancel box (a move: 3 → 2); no Use Item / Cancel box (an item: 4 → 3); menu opens on End when RAP is spent | User to play and judge; Attack / Cast CF boxes kept on purpose |
-| 3. No grinding | Step 3a done: EXP ×2 and leftover EXP carries over | User to try 3a; then DEV, catch-up, enemy levels |
+| 3. No grinding | Steps 3a and 3b done: EXP and DEV ×2, leftovers carry over | User to try; then catch-up, then enemy levels |
 | 4. Coins A–D | Not started | — |
 | 5. Title subtitle | Not started | Decide the art ("Redux" or "Easy Type") |
 
