@@ -2,6 +2,18 @@
 
 Agreed 28 Nov 2026. Supporting research: [hoshigami-pain-points.md](hoshigami-pain-points.md).
 
+## Progress
+
+| Goal | Status | Next |
+|---|---|---|
+| 1. Permadeath switch | Done, tested (28 Nov 2026) | Open checks: memory card save, MAP.BIN space on the world map |
+| 2. Fewer battle clicks | Not started | Make Navigation Off the default |
+| 3. No grinding | Not started | Confirm how enemy levels and battle caps work in the code |
+| 4. Coins A–D | Not started | — |
+| 5. Title subtitle | Not started | Decide the art ("Redux" or "Easy Type") |
+
+Details are under each goal below. How things work is in [docs/notes/](docs/notes/).
+
 ## Why
 
 The game is interesting and worth playing in depth, but the grinding and the number of menu clicks get in the way. This hack is about enjoying the game, not replacing it.
