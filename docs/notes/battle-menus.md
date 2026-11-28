@@ -87,3 +87,24 @@
   - No windows are left on screen.
   - Circle still backs out of the target picker.
 - **Presses for an item: 4 → 3** (Item, item, target).
+
+## RAP
+
+- **Unit +0x7a = RAP used this turn** (a halfword). An action is allowed only while used + cost ≤ 100 (`slti …, 101` in many places).
+- Several checks refuse an action outright once used ≥ 100. For example, Move at `8010ab24` just plays the error sound (`8005ede8`).
+- While the gauge is being set, `801164bc`–`801164c2` hold copies of the RAP used, including the pending cost.
+- With RAP used at 100, End → Defend skips the RAP gauge and goes straight to the facing.
+
+## Step 2c: the menu opens on End when RAP is spent (`patches/rap-spent-end.js`)
+
+- **The action menu:** its struct is `*(80097548)`, with +12 = state and +16 = cursor. The order is Move, Attack, Item, CF, Status, End (0–5).
+  - The handler is `8010a9ac`. The menu code at `800f8xxx` moves the cursor.
+  - The acting unit is `*(80097544)`.
+- **`8010b798` opens the menu,** at the start of a turn and after every action. It used to put the cursor on Move.
+  - The rewrite is a leaf of the same length (it inlines `800f8bf4`, which sets menu+68 = 1).
+  - It puts the cursor on **End** when RAP used ≥ 100, and on Move otherwise.
+- **It doesn't skip the menu.** Status and the other entries can still be reached, and Circle behaves as before.
+- **Tested 28 Nov 2026 (LV65 save):**
+  - With RAP used set to 100, the menu opened on End. End → Defend → facing ended the turn; the gauge step was skipped.
+  - Sandy's turn then opened on Move.
+- **Limit:** the check is "≥ 100", the same as the game's own. If a character has, say, 95 used and nothing costs 5 or less, the menu still opens on Move.
