@@ -28,7 +28,7 @@ The game is interesting and worth playing in depth, but the grinding and the num
 ### 1. Permadeath can be switched off
 - Add a **Permadeath ON/OFF** row to the Settings screen, **OFF by default**. If a new row turns out not to be feasible, use the fallback: change the **Vibration** row into the permadeath switch.
 - With permadeath off, fallen characters come back after the battle, as in Remix's Easy mode.
-- Still to decide: what state they come back in (for example full HP, or 1 HP).
+- **Decided (28 Nov 2026): fallen characters come back at full HP.** If we revisit this: coming back at 1 HP would mean the after-battle heal has to skip revived characters (see [battle-death.md](docs/notes/battle-death.md), "After the battle").
 
 **Status (28 Nov 2026): done and tested; the new row was feasible, so the Vibration fallback wasn't needed.**
 - The Settings row is in `patches/permadeath-row.js`; the battle effect is in `patches/permadeath-battle.js`.
