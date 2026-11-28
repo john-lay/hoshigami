@@ -46,6 +46,45 @@ Each table has 5 entries and 3 spare bytes after them:
   - Row 3 (Vibration) has special handling at the start (copies to `800ff828`).
 - Pad state read from `80094ebc`.
 
+## Left-hand menu (row labels)
+
+- **It's a general menu object** in an array at `800c41c0`, 0x49c bytes each. The Settings list is object 0:
+
+  | Field | Meaning |
+  |---|---|
+  | +0x404 | row count |
+  | +0x408 | visible rows |
+  | +0x40c | 10 |
+  | +0x410…+0x41c | selected row |
+  | +0x430 | label list pointer |
+  | +0x438/+0x43c | x/y |
+  | +0x490 | row height (15) |
+
+- **`800f2534`** (in MAP.BIN) sets the object up:
+  - `li v1, 6` at `800f2670` → +0x404.
+  - The label list pointer is `lui v1, 0x8010` at `800f26a4` plus `addiu v1, v1, -17364` at `800f26ac` (= `800fbc2c`) → +0x430.
+  - Then it calls the general menu routine `80043650` → `8003e034` (main program).
+- **Visible rows (+0x408) are counted from the label list.** `80043670` walks it until it reaches a string whose first byte is `\n`. The list at `800fbc2c` is 6 pointers followed by the end marker at `800fbc44` (→ `800db580`, "\n"). There's no spare room, because the value-string table starts at `800fbc48`.
+- **Live test (28 Nov 2026): it works.**
+  1. I wrote "Permadeath" at `800fd000` and a new list at `800fd010` (5 settings, Permadeath, Set to Default, end marker).
+  2. I patched `800f26ac` to `addiu v1, v1, -12272` and `800f2670` to `li v1, 7`, then re-entered the menu.
+  3. Result: 7 rows drawn, and the cursor moves through all 7. **The box did not grow**, so "Set to Default" hangs off the bottom. The box size is set elsewhere.
+- **Free-space candidate:** `800fc4f8`–`800ff1ac` (11,696 bytes) is zero in MAP.BIN and stayed zero in every RAM dump taken on the Settings screen. Other screens that use MAP.BIN still need checking before relying on it.
+
+## Boxes and screen setup
+
+- **`800f35f4` sets up the Settings screen.** It calls, in order:
+  1. `800f36d4` (left box)
+  2. `800f2534` (left menu)
+  3. `800f3730` (right box)
+  4. `800f3794` (highlight sprite slots)
+  5. `800f37f4`
+- **Left box `800f36d4`:** a rectangle at the parent's x/y, width 124 (`li v0, 124` at `800f36d8`), **height 94** (`li v0, 94` at `800f36e8`). It's passed to the general window routine `8003c614`.
+- **Right box `800f3730`:** parent + (140, −14), width 120 (`li v0, 120` at `800f3734`), **height 108** (`li v1, 108` at `800f3738`).
+- **`800f3794`** creates the 5 highlight sprite slots for the values rows (`li s1, 4`, counting down to 0). It stores them at parent +0x28…+0x38. **+0x3c is already used by something else**, so a 6th slot needs to go somewhere else.
+- The parent screen object is at `800ff7d8`: +16/+18 = x/y (20, 50); +0x40 = values-column row; +0x44 = direction.
+- **Live test (28 Nov 2026):** the 7-row label list, plus heights 94 → 109 and 108 → 123. Both boxes grew by one row, "Set to Default" fits, and the values panel shows an empty line level with Permadeath. Screenshot: `out/shots/x7f.png` (not committed).
+
 ## Adding a 6th row (Permadeath): what's known
 
 - The settings byte, choices, spacing and width all have spare slots.

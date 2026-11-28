@@ -22,6 +22,7 @@
 //   node tools/ds.js poke <addr> <hex>       write RAM, e.g. poke 800ff82f 01
 //   node tools/ds.js watch <addr> <w|r|a> [len] [secs] [-- press steps]
 //       stop when the game writes/reads the address; prints where in the code
+//   node tools/ds.js trace <addr> <w|r|a> [len] [hits]  list every code location touching addr
 //   node tools/ds.js dis <addr> [count]      disassemble count instructions (default 32)
 //   node tools/ds.js func <addr>             disassemble the whole function containing addr
 //
@@ -435,6 +436,28 @@ async function watch(args) {
   });
 }
 
+// trace <addr> <w|r|a> [len] [hits]: let the game run, record every distinct
+// code location (pc, ra) that touches the address, up to `hits` stops.
+async function trace(args) {
+  const [addr, kind = "r", len = "2", hits = "200"] = args;
+  const a = parseAddr(addr);
+  const seen = new Map();
+  await withGdb(async (g) => {
+    await g.watch(kind, a, Number(len));
+    for (let i = 0; i < Number(hits); i++) {
+      try { await g.cont(3000); } catch { break; } // nothing touched it for 3 s
+      const r = await g.regs();
+      const key = h8(r.pc);
+      const e = seen.get(key) || { n: 0, ra: new Set() };
+      e.n++; e.ra.add(h8(r.ra)); seen.set(key, e);
+    }
+    await g.send("\x03").catch(() => {});
+    await g.watch(kind, a, Number(len), false).catch(() => {});
+  });
+  for (const [pc, e] of seen) console.log(`pc ${pc}  x${e.n}  ra ${[...e.ra].join(",")}`);
+  console.log(`${seen.size} distinct location(s)`);
+}
+
 async function disCmd(addr, count = "32") {
   const a = (parseAddr(addr) & ~3) >>> 0, n = Number(count) * 4;
   const { listing } = require("./mips.js");
@@ -491,10 +514,11 @@ const cmds = { setup, start: () => start(rest[0]), stop, status, log: () => log(
   poke: () => poke(rest[0], rest[1]).catch(fail),
   watch: () => watch(rest).catch(fail),
   dis: () => disCmd(rest[0], rest[1]).catch(fail),
-  func: () => func(rest[0]).catch(fail) };
+  func: () => func(rest[0]).catch(fail),
+  trace: () => trace(rest).catch(fail) };
 function fail(e) { console.error(e.message); process.exit(1); }
 if (!cmds[cmd]) {
-  console.log(fs.readFileSync(__filename, "utf8").split("\n").slice(1, 30).join("\n").replace(/^\/\/ ?/gm, ""));
+  console.log(fs.readFileSync(__filename, "utf8").split("\n").slice(1, 31).join("\n").replace(/^\/\/ ?/gm, ""));
   process.exit(cmd ? 1 : 0);
 }
 cmds[cmd]();
