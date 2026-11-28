@@ -52,7 +52,9 @@ const SETTINGS = {
     SaveStateOnExit: "false",     // every run starts from a known state
     PauseOnFocusLoss: "false",    // keep running while the terminal has focus
     DisableBackgroundInput: "false",
+    FastForwardSpeed: "4",        // "hotkey ToggleFastForward" runs at 4x
   },
+  Hotkeys: { ToggleFastForward: "Keyboard/F5" },
   AutoUpdater: { CheckAtStartup: "false" },
   Logging: { LogToFile: "true", LogLevel: "Info", LogFileTimestamps: "false" },
   CDROM: { LoadImagePatches: "true" }, // apply <cue name>.ppf next to the disc
