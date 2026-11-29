@@ -110,11 +110,22 @@ A battle pays a few thousand money (about 500 per kill, see [money.md](money.md)
   - A plain 1-seal Fire on Gruned was mode 9.
   - When the flag is set, `800e9890` onwards picks a new coin type from a weighted table (rand % 1000, table `800f93c0`) and rolls new stats.
   - Some results clear the flag again (`800e9b10`, `800e9b90`; a check against 160 is involved), which may be the "MCP ≥ 160 → Forbidden coin" rule known from Remix.
-- **So the PS1 version does have the random change**, for one seal as well as two, which settles the "disputed" point in the research doc.
+- ~~So the PS1 version does have the random change, for one seal as well as two.~~ **Corrected 29 Nov 2026: the code exists, but ordinary one-seal engraving never reaches it.** See "When does the roll run?" below.
 - **Simplest fix for goal 4C:** never set the flag. At `800e988c`, change `sw a0, 256(s4)` to `sw zero, 256(s4)`.
   - Every engraving would then give its preview.
   - **Trade-off:** it also removes the lucky outcomes, and possibly the only way to get Forbidden coins. That needs checking before deciding.
 - **Still to find out:** what the mode values mean (seal count? seal kind?).
+
+### When does the roll run? (tested 29 Nov 2026)
+
+- With execution breakpoints (GDB `Z0`, which DuckStation supports) on `800e97ec`, `800e988c` and `800e9890`, engraving Gruned with **Fire** and then with **Ice** (states `engrave1`/`engrave2`) **never called the roll**. "It turned out as expected." both times.
+- **The only call is at `800e8030`**, inside `800e7e90(struct, coin, a2)`. That function runs **every frame** while the preview is up. It sets mode 9 at +240, then:
+  - `a2 == 0`: preview only;
+  - `a2 != 0`: goes to `800e7f98`, which applies seals (`800eb748`, the seal list table `800f6d0c`) and then calls the roll.
+- **`a2` is a menu cursor:** the word at +1048 of a menu object at `800c41c0` + n × 1180 (n = caller's s3 +104), loaded at `800e7c88`. It was 0 in all 279 calls during the tests.
+- **Which menu and which cursor isn't known yet.** It may be the second seal slot (two-seal engraving). Choosing "No" at "Engrave the coin?" goes back to the seal list; how to fill the second Seal slot hasn't been found.
+- The result is decided at `800e2868` (`lw v1, 256(s1)`); the flag is also read each frame at `800e2a40` and at `800e2acc`.
+- **`patches/engrave-no-random.js`** (`800e988c` → `sw zero`) stops the random result if the roll ever runs. It's harmless, but it hasn't been tested on a path that actually rolls.
 
 ### What the random result does, and Forbidden coins (checked 28 Nov 2026)
 

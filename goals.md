@@ -75,7 +75,7 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
   3. Preview the engraving result before you commit.
 
 **Research (28 Nov 2026), details in [docs/notes/coins.md](docs/notes/coins.md):**
-- **Engraving on PS1 is random.** There's a 3–12.5% chance of an unexpected result, with one seal or two, so 4C applies.
+- **Engraving on PS1 has a random-result path** (3–12.5% chance), but **testing on 29 Nov 2026 found it doesn't run for ordinary one-seal engraving** (Fire and Ice on Gruned: the roll function was never called). It runs only when a menu cursor is non-zero, possibly two-seal engraving, which hasn't been reached in testing yet. See coins.md.
 - **The game already previews the result** before you confirm. 4D step 3 exists already.
 - **4D step 1 built (29 Nov 2026):** the MCP column shows "MCP/potential", e.g. `100/120`, in `patches/coin-potential.js`. Checked on the shop's Buy list and the engraving coin picker. It also appears in the world-map menu's coin screen and one other screen (same drawing code), which haven't been looked at yet.
 - **Seal shop stock** is 6 tiers of item-ID lists in SHOP.BIN. Night, Halo, Light, Darkness and others are never sold, so 4A is a data change.
@@ -119,7 +119,7 @@ Play a stretch of the story with no optional battles. Boot the .cue in DuckStati
 - **Confirmations:** do you miss the Move / Use Item boxes?
 
 ### 2. Decisions waiting on you
-- **4C:** turn random engraving off? Recommended: in the story it removes only bad luck, because the lucky Forbidden result needs a potential no story coin has.
+- **4C:** `patches/engrave-no-random.js` is built: it stops the random result whenever that path runs. It's harmless either way, but it's **not yet tested on the path where the roll actually happens** (probably two-seal engraving; how to engrave a second seal hasn't been worked out yet).
 - **4C follow-up:** should Forbidden coins be reachable in the story at all, for example by adding coins with potential 160 to the top shop tier?
 - **6:** the money multiplier. ×2 to start, like EXP.
 - **4A:** which rare seals should shops sell (Night, Halo, Light, Darkness, crests…), and from which stage of the story?

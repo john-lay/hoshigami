@@ -1,10 +1,11 @@
 # Money: notes
 
-Found 29 Nov 2026 from the RAM dumps `shop2` and `buyseal` (LV65 save, one seal bought for 1,040).
+Found 29 Nov 2026.
 
 ## Where it is
 
-- **Money:** the word at **`80099668`** (= `800988d0` + 0xd98). It was 671,700 in the LV65 save. There's a copy at `8009b668`.
+- **Money:** the word at **`800988d0`**, the first word of the save block. It's 188 in the LV65 save (the shop shows "188 G").
+  - **Correction:** an earlier version of this note said `80099668`. That came from diffing the dumps `shop2` and `buyseal`, but the seal was never bought (188 G is less than its 1,040 price), so the word that dropped by 1,040 is something else.
 - Capped at **9,999,999** in several places (SHOP.BIN, MAP.BIN, GAME.BIN).
 
 ## Money from battles (GAME.BIN)
@@ -18,9 +19,15 @@ Found 29 Nov 2026 from the RAM dumps `shop2` and `buyseal` (LV65 save, one seal 
   - `80114b6c` multiplies by a halfword at (`80094e78`) +12 and divides by 256 (**`sra a0, a0, 8` at `80114bc4`**). Then it multiplies by (`80094e78`) +20 and divides by the word at `8011da80`. The result is at least 1 and at most 9,999,999.
   - The +12 factor is probably where the Dealer skill ("bonus money increases") comes in. Not checked.
 
-## The easy lever
+## The easy lever (built: `patches/battle-money.js`)
 
 - **More money per battle:** change `sra a0, a0, 8` (`0x00042203`) at `80114bc4` to `sra a0, a0, 7` (`0x000421c3`) for ×2, or `sra a0, a0, 6` (`0x00042183`) for ×4.
   - It applies to every battle, the Tower included.
   - The multiply before it is guarded against overflow, and the 9,999,999 cap still applies afterwards.
   - Other multipliers (×3, ×1.5) would need a few more instructions.
+
+## Tested 29 Nov 2026 (`battle-money.js`, ×2)
+
+- State `sandywin`: halted on the pot read at `8010cef8`, fed the scaling call 5,000 through its delay slot.
+  - Original (`sra 8`): paid 5,000, so in this battle the multiplying factors come to 1.0.
+  - Patched (`sra 7`): paid 10,000. On the world map afterwards, money was 188 → **10,188**.
