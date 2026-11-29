@@ -133,7 +133,7 @@ Start a **new game** (save states hold old code) and play chapter 1 into chapter
 - **Money and prices:** ×2 battle money vs coin/seal prices (seals 6,000–10,000, `patches/seal-prices.js`).
 - **Coins:** 2 casts per new shop coin; first seal rewards in chapter 2 (Clair Mountains, Savah Canal, Fort Yugo, Queld).
 - **Confirmations:** do you miss the Move / Use Item boxes?
-- **On a real PSP:** the EBOOT boots and plays (only tested in DuckStation).
+- **EBOOT:** confirmed working on the PS Vita (Adrenaline) on 29 Nov 2026; a real PSP is untested.
 
 ### 2. Decisions after play-testing
 - Level-ups still reset a coin to 1 cast (base MCP = CPC); halving the base CPC would fix it.
