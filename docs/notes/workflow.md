@@ -40,6 +40,8 @@ node tools/ds.js card <file.gme|.mcd>                   # memory card in slot 1,
 ```
 
 - F5 toggles 4× fast-forward.
+- **F10 takes a clean screenshot** (game picture only, 800×600) into `tools/duckstation/screenshots/`. `ds.js hotkey Screenshot` presses it. Screenshots for the hack's page go in `screenshots/` at the repo root, with captions in its README.
+- **Caution with `build.js --ram` on old save states (29 Nov 2026):** on `lv65map` (a state from before the patches), writing every patch into RAM and then going Options → Settings crashed the game (bad reads from `80043684`). It worked without `--ram`, with only `coin-potential` poked in, and from `h_map` (a state booted with the patched disc). So it was a testing artifact, not a bug in the hack. For a screen that loads a new overlay, prefer a state booted with the patched disc, or patch only what you're testing.
 - The full command list is at the top of `tools/ds.js`.
 
 ## Getting into a late-game battle quickly
