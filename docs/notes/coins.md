@@ -214,7 +214,29 @@ A battle pays a few thousand money (about 500 per kill, see [money.md](money.md)
   (The tables after tier 5 are a different list: rings, claws.)
 - **Never sold:** Light, Darkness, Black, Night, Halo, Purity, Harmony, Domination, Death, Life, the crests and the emblems.
 - **For goal 4A:** add key seals to the lists, which is a data-only change. Tier 5 has room for 6 more; earlier tiers have more room. Their prices in the item table would need setting too, since unsold seals are priced 10.
-- **Still to find out:** where the tier comes from (story progress?), and the coin stock table (probably next to this one).
+- **Still to find out:** whether the shop menu can show more than 32 rows.
+
+### What sets the shop tier (checked 29 Nov 2026)
+
+- **One tier for the whole game, set by story progress; the town doesn't matter.** Every town's shop shows the same stock at any one time.
+- The coin shop calls SLUS **`800570fc()`**, which returns **how many of story flags 36–40 are set** (0–5). It runs when the shop opens (SHOP.BIN `800e1818` stores it at struct +120 = `800fb600`; also `800efc30`). The seal list and the coin catalogue both use it.
+  - Story flags are a bitfield at **`80097560`**: SLUS `8002f2ac` sets flag n, `8002f2d4` clears it, `8002f2fc` tests it. Flags 36–40 are word `80097564`, bits 4–8.
+  - Checked: the Seitan Hills dump has none of them set (tier 0); the LV65 save has all five (tier 5, matching what the shop showed).
+- **Who sets flags 36–40:** the **world-map event script** in MAP.BIN at `800db674` (file offset 0x141c), run by `800e89b8`. 16 opcodes, lengths in SLUS `80017cb0`. `5(n)` shows location n, `6(n)` hides it, `7(a,b)` opens a road, `11(n)` sets flag n, `14` ends a stage. Location names are in the table at `8008c3b4` (8 bytes each, +0 name pointer).
+- **When each flag is set** (decoded from the script, matched to the walkthrough's chapter lists; not play-tested):
+
+  | Flag | Set just before the map reveals | Tier afterwards | Chapter |
+  |---|---|---|---|
+  | — | Seitan Hills, Tower of Wind, Dissoal, Widden… | 0 | 1 |
+  | 36 | Clair Mountains, Savah Canal, Carmwell, Fort Yugo, Queld | 1 | 2 |
+  | 37 | Echo Forest, Mount Tesina, Fort Sappharl, Tus | 2 | 3 (start) |
+  | 38 | Lake Ecroga, Temple of Water (chapter 1–2 areas hidden) | 3 | 3 (middle) |
+  | 39 | Kamdell Desert, Temple of Fire (after Kamdell) | 4 | 4 and 5 |
+  | 40 | Temple of Earth, Fort La Sulle, Aus Plains | 5 | 6 |
+
+  This agrees with the walkthrough ("level 6 seals from chapter 3": tier 2 adds Inferno, Land and the rest).
+- **Room in each seal list** (32 slots, empty entries skipped): tier 0 has 6 seals, then 7, 13, 14, 20 and 26, so the free slots are 26, 25, 19, 18, **12** and **6**. The lists only happen to repeat the earlier tiers; each one can hold any 32 seals.
+- **Making a list longer than 32** would need changing the builder `800e5e60` (loop bound 32, 64-byte stride) and moving the table. The arrays it fills (`80095898`, `80095c98`) have room for 256. The menu's own limit isn't checked yet.
 
 ## Showing potential (goal 4D step 1, built 29 Nov 2026)
 

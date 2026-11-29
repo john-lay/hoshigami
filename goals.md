@@ -10,7 +10,7 @@ Agreed 28 Nov 2026. Supporting research: [hoshigami-pain-points.md](hoshigami-pa
 | 2. Fewer battle clicks | Done for now (28 Nov 2026): Navigation OFF by default (ending a turn: 6 → 4 presses); no Move / Cancel box (a move: 3 → 2); no Use Item / Cancel box (an item: 4 → 3); menu opens on End when RAP is spent | User to play and judge; Attack / Cast CF boxes kept on purpose |
 | 3. No grinding | Steps 3a–3e done: EXP and DEV ×2, leftovers carry over, +50% catch-up, enemies scale to the party average (none above average + 2), base EXP at least 10 | User to play a story stretch and judge the difficulty |
 | 4. Coins A–D | Research done (see notes). 4D step 1 built (29 Nov 2026): MCP shows as "93/120" (MCP / potential) | User to try 4D step 1; decide 4C and 4A |
-| 5. Title subtitle | Not started | Decide the art ("Redux" or "Easy Type") |
+| 5. Title subtitle | Not started | Decide the art |
 | 6. Easier to buy things | Added 29 Nov 2026. Research done: one instruction sets the battle money multiplier | Build ×2 and try it |
 
 Details are under each goal below. How things work is in [docs/notes/](docs/notes/).
@@ -84,7 +84,8 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
   - **For 4C** this means turning the randomness off costs a story player nothing. To make Forbidden coins part of the story, we'd have to add coins with potential 160, for example in the top shop tier.
   - Not checked: coins dropped in story battles or found in chests.
 - **For 4B:** a fresh shop coin has MCP 20–30 and CPC 20, so 1 cast. Every coin's stats are listed in the shop catalogue in SHOP.BIN (see coins.md).
-- **Still open:** what decides the shop tier; what the engraving "mode" means.
+- **Shop tier = story progress (checked 29 Nov 2026):** one tier for all towns, counted from story flags 36–40, which the world-map script sets at chapter 2, start of chapter 3, middle of chapter 3, chapter 4 and chapter 6. Each seal list holds 32; free slots per tier are 26, 25, 19, 18, 12, 6 (coins.md).
+- **Still open:** what the engraving "mode" means.
 - **From the strategy guides (29 Nov 2026), details in coins.md:**
   - Engraving offers **one seal or two**. The random result is most likely two-seal only.
   - **Seals come mostly from the Towers.** A story-only player gets about 20 in the whole game, mostly one of each, hidden on battle maps. Shops never sell crests, weapon seals, level-7 "power" seals, emblems, Halo or Night, and those drive the best recipes and level-ups. **This makes 4A matter more.**
@@ -92,7 +93,12 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
   - **Story coins are data:** each battle in STG.DAT carries its coins as full 12-byte records, so we can change any story coin's potential per battle without code changes (coins.md, "Coins from story battles").
 
 ### 5. Title screen with a subtitle
-- Add a subtitle under the HOSHIGAMI logo. The candidates are **"Redux"**, **"Easy Type"** and **"Plus"**.
+- Add a subtitle under the HOSHIGAMI logo. The candidates are 
+  - "Redux"
+  - "Easy Type"
+  - "Plus"
+  - "Unbound" (hints at losing permadeath and rigid grinding)
+  - "Reforged" (edges and grind have been smoothed out)
 - The Remix title screen is the inspiration, but the artwork will be our own.
 - Who draws it is still to be decided. The new image has to fit the original's size and colour limits (probably the PS1's TIM image format).
 
