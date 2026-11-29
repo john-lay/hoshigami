@@ -167,3 +167,18 @@ A battle pays a few thousand money (about 500 per kill, see [money.md](money.md)
 - **Never sold:** Light, Darkness, Black, Night, Halo, Purity, Harmony, Domination, Death, Life, the crests and the emblems.
 - **For goal 4A:** add key seals to the lists, which is a data-only change. Tier 5 has room for 6 more; earlier tiers have more room. Their prices in the item table would need setting too, since unsold seals are priced 10.
 - **Still to find out:** where the tier comes from (story progress?), and the coin stock table (probably next to this one).
+
+## Showing potential (goal 4D step 1, built 29 Nov 2026)
+
+- **The stats row** (MCP CPC RC RNG AOE SR POT) is drawn by **`80053278`** (SLUS). It's called from the shop (`800e7cdc`), the world-map menu (MAP.BIN `800e7090`) and twice from SLUS (`80039c8c`, `80039cdc`).
+  - In it, fp = the coin record and s0 = the parameter block for the number routine. The MCP is drawn at `80053558`; the columns are 26 px apart.
+- **The number routine `8004df0c(block)`:** +0 x, +4 y, +12 value, +16 width in digits (right-aligned), +20 style.
+  - It pads with the string at `80094bec` (" ").
+  - Each glyph is '0' + n × 8 px in a strip. **Glyph 10 (character ':') is a slash**; the slot before '0' is a piece of window border.
+- **`patches/coin-potential.js`:** the MCP call goes to a cave that draws MCP 18 px further left, then the potential padded with ':', which gives "100/120".
+  - **The cave is `8003c394`**, a 36-word function (it sets up an object of type 42). Nothing references it in any code file (SLUS, GAME, MAP, SHOP, OPENING, HELPER): no jal/j, no pointer, no lui+addiu pair. **It's the first SLUS cave; 6 words are still free.**
+  - Not usable as caves: `80092358`–`800933c0` (the graphics library's queue buffer; it's pointed to from `800933dc`) and the end of SLUS from `80094f38` (a live array).
+- **Tested 29 Nov 2026** with `build.js --ram` on the shop's Buy list (Greis `100/120`, Gruned `80/120`, Cure Re `120/120`) and on the engraving coin picker.
+  - An 18 px shift leaves a small gap on each side for a 7-letter name plus a 3-digit MCP. 24 px ran into the name.
+  - A 3-digit CPC would leave only 2 px before it.
+- **Not yet looked at:** the world-map menu's coin screen and the SLUS callers' screens; a fresh boot through the PPF.

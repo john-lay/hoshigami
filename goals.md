@@ -9,7 +9,7 @@ Agreed 28 Nov 2026. Supporting research: [hoshigami-pain-points.md](hoshigami-pa
 | 1. Permadeath switch | Done, tested (28 Nov 2026); story check done | — (optional: see which Leia scene plays with Permadeath OFF) |
 | 2. Fewer battle clicks | Done for now (28 Nov 2026): Navigation OFF by default (ending a turn: 6 → 4 presses); no Move / Cancel box (a move: 3 → 2); no Use Item / Cancel box (an item: 4 → 3); menu opens on End when RAP is spent | User to play and judge; Attack / Cast CF boxes kept on purpose |
 | 3. No grinding | Steps 3a–3e done: EXP and DEV ×2, leftovers carry over, +50% catch-up, enemies scale to the party average (none above average + 2), base EXP at least 10 | User to play a story stretch and judge the difficulty |
-| 4. Coins A–D | Research done (see notes) | Decide 4C (random engraving off?) and which seals to add (4A) |
+| 4. Coins A–D | Research done (see notes). 4D step 1 built (29 Nov 2026): MCP shows as "93/120" (MCP / potential) | User to try 4D step 1; decide 4C and 4A |
 | 5. Title subtitle | Not started | Decide the art ("Redux" or "Easy Type") |
 | 6. Easier to buy things | Added 29 Nov 2026. Research done: one instruction sets the battle money multiplier | Build ×2 and try it |
 
@@ -77,6 +77,7 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
 **Research (28 Nov 2026), details in [docs/notes/coins.md](docs/notes/coins.md):**
 - **Engraving on PS1 is random.** There's a 3–12.5% chance of an unexpected result, with one seal or two, so 4C applies.
 - **The game already previews the result** before you confirm. 4D step 3 exists already.
+- **4D step 1 built (29 Nov 2026):** the MCP column shows "MCP/potential", e.g. `100/120`, in `patches/coin-potential.js`. Checked on the shop's Buy list and the engraving coin picker. It also appears in the world-map menu's coin screen and one other screen (same drawing code), which haven't been looked at yet.
 - **Seal shop stock** is 6 tiers of item-ID lists in SHOP.BIN. Night, Halo, Light, Darkness and others are never sold, so 4A is a data change.
 - **MCP never grows from use, only from engraving**, up to a hidden potential that never changes.
 - **Correction (29 Nov 2026): Forbidden coins are out of reach in the story.** Both routes (a normal level-up, or a lucky random roll) need a coin whose hidden potential is at least 160, and potential never changes. The coin shop's best is 140, and its best elemental coins are 120. The LV65 save, which went through the whole story, has nothing above 140. So in the unmodified game Forbidden coins effectively come only from Tower of Vugtis drops, and the Tower is optional, so it doesn't count for our main test.
