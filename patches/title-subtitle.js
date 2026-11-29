@@ -13,6 +13,7 @@ module.exports = {
   name: "title-subtitle",
   file: "TITLE.D",
   base: 0x80000000,
+  ram: false, // not loaded at a fixed address: build.js --ram must never write these runs
   patches: runs.map((r, i) => ({
     addr: r.addr,
     why: `title subtitle run ${i + 1}/${runs.length}`,

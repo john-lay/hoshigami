@@ -5,10 +5,13 @@ Taken in DuckStation with the hack applied. Each is the game picture only (800×
 | File | What it shows |
 |---|---|
 | `title-reforged.png` | **Title screen (goal 5).** The subtitle **REFORGED** under the HOSHIGAMI logo, in place of the original Japanese tagline. |
+| `shop-seal-line.png` | **New shopkeeper line (goal 4A).** After buying a seal: "Thanks a lot! I climbed every tower for those seals. Enjoy!" (it used to send you to the Towers for seals). |
+| `battle-money-x2.png` | **Double battle money (goal 6).** The victory bonus pays twice the original: here a 1,500 G pot (three kills; set by hand for the shot) pays **3,000 G**. |
+| `action-menu-opens-on-end.png` | **Fewer clicks (goal 2).** Once a character has used 100 RAP, their action menu opens on **End** instead of Move. |
 | `coin-potential-shop.png` | **Coin potential shown (goal 4D).** In the coin shop, MCP reads `100/120`: current MCP / the coin's potential (the ceiling MCP can grow to). The original game never shows the potential. |
 | `coin-potential-engrave.png` | The same on the engraving screen, where you pick a coin to improve. |
 | `coin-potential-party-menu.png` | The same in the party menu on the world map (Organize → Coin). |
 | `rare-seals-shop.png` | **Rare seals for sale (goal 4A).** The chapter 6 seal list now includes Halo, the Light/Dark boost seals (Life, Night, Tys Crest, Domination, Death…) and the Ell/Tys Emblems, which the original shops never sold. They appear in stages from chapter 3. |
 | `settings-permadeath-navigation-off.png` | **Settings (goals 1 and 2).** The new **Permadeath** row (OFF by default: fallen characters come back after the battle), and **Navigation** OFF by default (fewer confirmation prompts in battle). |
 
-Taken with DuckStation's Screenshot hotkey (F10, saved to `tools/duckstation/screenshots/`) and renamed.
+Taken with DuckStation's Screenshot hotkey (F10, saved to `tools/duckstation/screenshots/`) and moved here by `sh tools/snap.sh <name>`.

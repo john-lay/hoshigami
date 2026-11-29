@@ -103,6 +103,7 @@ async function writeRam(resolved) {
     // a patch only where RAM holds its original or patched bytes, i.e. its file is loaded.
     let skipped = 0;
     for (const r of resolved) {
+      if (r.set.ram === false) continue; // data files (e.g. TITLE.D) have no RAM address
       const have = await g.read(r.p.addr, r.p.to.length);
       if (have.equals(r.p.from) || have.equals(r.p.to)) await g.write(r.p.addr, r.p.to);
       else skipped++;
