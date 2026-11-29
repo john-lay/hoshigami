@@ -301,3 +301,10 @@ Sources: `docs/sources/gamefaqs/ps1-coin-seal-faq-glaziusfalconar.txt` (the coin
 - Buying copies MCP into CP, so the coin starts full.
 - **Tested** (Aus, tier 5): the list shows Gruned as MCP `120/120`, CPC 60 (was 80/120). Bought: the record is `01 01 02 78 78 78 3c 46 …` = potential 120, MCP 120, CP 120, CPC 60. Screenshot `screenshots/coin-two-casts.png`.
 - **Level-ups still reset to 1 cast:** the level base table (`8008b078`, level 1 at `800106f4`) has MCP = CPC at every level (elemental: 40/40, 60/60, 80/80). Raising the base MCP could exceed a coin's potential (the level-up only needs potential 40/60/80). The safe lever would be halving the base CPC; not done, waiting on a decision.
+
+## A Forbidden coin in the story (built 29 Nov 2026)
+
+- **`patches/forbidden-gain.js`:** the hidden coin in "Inside Temple of Earth" (chapter 6) becomes **Galema** (Earth, level 5): `01 02 04 a0 a0 a0 a0 64 00 00 64 a0` = potential 160, MCP = CP = CPC = POT = 160, RC 100, RNG 0, AOE 0, SR 100. That's exactly what a level-up to Forbidden produces (level-5 base stats at SLUS `8008afa8` + 4 × 7 = 160 0 100 0 0 100 255; the level-up then sets CPC and POT to MCP).
+- All three stage versions are patched: files 293 and 315 had the Gain at table index 14; file 33's table ended at index 13 (no coin). **File 315 is file 33 plus exactly that 12-byte record**, so adding it to file 33 repeats the developers' own fix.
+- **RNG 0 and AOE 0 display as ALL:** a Forbidden coin hits the whole map, once per battle (CPC = MCP), using the whole turn (RC 100).
+- **Tested:** a Galema record written into the LV65 save's coin bag shows correctly in Organize → Coin (screenshot `screenshots/forbidden-galema.png`). The pickup itself (chapter 6) isn't reachable from any save; the battle copies item coins verbatim (`8010f7bc`), as tested in Seitan Hills.

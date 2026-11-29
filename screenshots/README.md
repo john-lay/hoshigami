@@ -9,6 +9,7 @@ Taken in DuckStation with the hack applied. Each is the game picture only (800×
 | `battle-money-x2.png` | **Double battle money (goal 6).** The victory bonus pays twice the original: here a 1,500 G pot (three kills; set by hand for the shot) pays **3,000 G**. |
 | `action-menu-opens-on-end.png` | **Fewer clicks (goal 2).** Once a character has used 100 RAP, their action menu opens on **End** instead of Move. |
 | `coin-two-casts.png` | **Two casts from a new coin (goal 4B).** Shop coins now start with MCP at twice their cost per cast: Gruned shows MCP `120/120` with CPC 60, so 2 casts per battle (it was 80, so 1). |
+| `forbidden-galema.png` | **A Forbidden coin in the story (goal 4).** The hidden coin in the chapter 6 Temple of Earth battle is now **Galema**, a finished Forbidden Earth coin: range and area ALL, POT 160, one cast per battle. (Shown in Organize → Coin, compared with Fazz's Gruned.) |
 | `coin-potential-shop.png` | **Coin potential shown (goal 4D).** In the coin shop, MCP reads `100/120`: current MCP / the coin's potential (the ceiling MCP can grow to). The original game never shows the potential. |
 | `coin-potential-engrave.png` | The same on the engraving screen, where you pick a coin to improve. |
 | `coin-potential-party-menu.png` | The same in the party menu on the world map (Organize → Coin). |
