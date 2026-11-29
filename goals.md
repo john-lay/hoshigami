@@ -152,3 +152,4 @@ Play a stretch of the story with no optional battles. Boot the .cue in DuckStati
   - `PIC1.PNG`, 480×272: the full-screen background when the game is selected;
   - `PIC0.PNG`, 310×180: an optional overlay drawn on top of the background.
   - **It's for the user's own personal build only, never shared**, so any artwork can be used (box art included).
+  - **Mocked up 29 Nov 2026:** `python tools/eboot/make_assets.py` writes ICON0 (logo crop of the REFORGED title screen), PIC0 (the logo, soft-edged) and PIC1 (box-art characters, rating badge painted out, navy/teal duotone) plus two approximate XMB mockups to `out/eboot/` (git-ignored: derived from the box art).
