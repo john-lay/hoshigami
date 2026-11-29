@@ -9,7 +9,7 @@ Agreed 28 Nov 2026. Supporting research: [hoshigami-pain-points.md](hoshigami-pa
 | 1. Permadeath switch | Done, tested (28 Nov 2026); story check done | — (optional: see which Leia scene plays with Permadeath OFF) |
 | 2. Fewer battle clicks | Done for now (28 Nov 2026): Navigation OFF by default (ending a turn: 6 → 4 presses); no Move / Cancel box (a move: 3 → 2); no Use Item / Cancel box (an item: 4 → 3); menu opens on End when RAP is spent | User to play and judge; Attack / Cast CF boxes kept on purpose |
 | 3. No grinding | Steps 3a–3e done: EXP and DEV ×2, leftovers carry over, +50% catch-up, enemies scale to the party average (none above average + 2), base EXP at least 10 | User to play a story stretch and judge the difficulty |
-| 4. Coins A–D | Research done (see notes). 4D step 1 built (29 Nov 2026): MCP shows as "93/120" (MCP / potential) | User to try 4D step 1; decide 4C and 4A |
+| 4. Coins A–D | Research done (see notes). 4D step 1 built (29 Nov 2026): MCP shows as "93/120" (MCP / potential). 4A built (29 Nov 2026): rare seals sold from chapter 3, staggered | User to try 4D step 1 and 4A; decide 4C |
 | 5. Title subtitle | Not started | Decide the art |
 | 6. Easier to buy things | Added 29 Nov 2026. Research done: one instruction sets the battle money multiplier | Build ×2 and try it |
 
@@ -133,7 +133,7 @@ Play a stretch of the story with no optional battles. Boot the .cue in DuckStati
 - **4C:** `patches/engrave-no-random.js` is built: it stops the random result whenever that path runs. It's harmless either way, but it's **not yet tested on the path where the roll actually happens** (probably two-seal engraving; how to engrave a second seal hasn't been worked out yet).
 - **4C follow-up:** should Forbidden coins be reachable in the story at all, for example by adding coins with potential 160 to the top shop tier?
 - **6:** the money multiplier. ×2 to start, like EXP.
-- **4A:** which rare seals should shops sell (Night, Halo, Light, Darkness, crests…), and from which stage of the story?
+- **4A:** decided 29 Nov 2026: option 2, staggered (Ell/Tys Emblem from chapter 3, the eight boost seals from mid-chapter 3, Halo from chapter 4). Built; prices 6,000–10,000 to be tuned after play.
 - **4B:** how many casts per battle a starting coin should give (the goal says 2–3).
 - **5:** the subtitle wording ("Redux", "Easy Type", "Plus") and who draws it.
 - **After play-testing:** should the enemy average use the whole roster (as now) or only the top N characters?

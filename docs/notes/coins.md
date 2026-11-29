@@ -58,9 +58,9 @@ A battle pays a few thousand money (about 500 per kill, see [money.md](money.md)
 - **`SHOP.BIN`** (the town shops, including the coin shop and engraving) loads uncompressed at **`800da258`**, the same address as MAP.BIN and GAME.BIN.
   - Its messages are reached through a pointer table from `800f7c30`. For example, message 17 is "It turned out as expected." and message 18 is "Wow, I didn't expect this to happen."
 - **Item master table:** in SLUS_013.75 at `80010efc`, 28 bytes per item, indexed by item ID.
-  - +0 = name pointer, +4 = price (halfword).
+  - +0 = name pointer, +4 = price (**32-bit word**; e.g. Ell Emblem 88,000, Tys Emblem 199,998).
   - Seals are a run of entries: Fire is at `80012568`, then Red, Flame… up to Tys Emblem.
-  - Seals that are never sold (Night, Halo, the crests and emblems) have price 10.
+  - Most seals that were never sold (Night, Halo, Purity, Harmony, Domination, Tys Crest, Ell Crest, Amu…Kashis Emblem) have the placeholder price 10. Crests 8,130, weapon seals 22,300 and power seals 28,310 already have real prices.
 
 ## Coin records
 
@@ -213,7 +213,15 @@ A battle pays a few thousand money (about 500 per kill, see [money.md](money.md)
 
   (The tables after tier 5 are a different list: rings, claws.)
 - **Never sold:** Light, Darkness, Black, Night, Halo, Purity, Harmony, Domination, Death, Life, the crests and the emblems.
-- **For goal 4A:** add key seals to the lists, which is a data-only change. Tier 5 has room for 6 more; earlier tiers have more room. Their prices in the item table would need setting too, since unsold seals are priced 10.
+- **Goal 4A built (29 Nov 2026), option 2 "staggered":** `patches/seal-stock.js` rewrites tiers 2–5 (in item order, no gaps) and `patches/seal-prices.js` sets prices.
+  | Tier (chapter) | Added | Seals in list |
+  |---|---|---|
+  | 2 (ch. 3 start) | Ell Emblem, Tys Emblem (RNG / AOE +1), 6,000 each | 15 |
+  | 3 (ch. 3 middle) | + the eight boost seals (Purity, Ell Crest, Harmony, Life, Night, Tys Crest, Domination, Death), 8,000 each | 24 |
+  | 4 (ch. 4–5) | + Halo (level up), 10,000 | 31 |
+  | 5 (ch. 6) | the same, minus the six level-1 seals (Fire, Earth, Force, Ice, Lightning, Wind) to make room | 31 |
+  - **Tested** (state `aus_townmenu`, LV65 save on tier 5, prices poked into RAM, SHOP.BIN from the patched disc): the list shows all 31 from Red to Tys Emblem with the new prices; buying Halo took 10,000 (200,000 → 190,000) and the owned count went to 1. Screenshot `screenshots/rare-seals-shop.png`.
+  - Not yet seen in a running story: tiers 2–4 (only tier 5 was tested), and engraving with the new seals.
 - **Still to find out:** whether the shop menu can show more than 32 rows.
 
 ### What sets the shop tier (checked 29 Nov 2026)
