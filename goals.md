@@ -100,7 +100,7 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
   - "Unbound" (hints at losing permadeath and rigid grinding)
   - "Reforged" (edges and grind have been smoothed out)
 - The Remix title screen is the inspiration, but the artwork will be our own.
-- Who draws it is still to be decided. The new image has to fit the original's size and colour limits (probably the PS1's TIM image format).
+- Who draws it is still to be decided. **Extracted 29 Nov 2026** (docs/notes/title-screen.md): the logo is painted into one still 320×240 background in `TITLE.D` (two 160×240 8-bit TIMs, 256 colours per half). PNGs are in `out/title/` (not committed). The free band under the Japanese tagline is only ~16 px, so the subtitle could replace the tagline instead.
 
 ### 6. Easier to buy things
 - **Added 29 Nov 2026.** Coins and seals cost a lot compared with what battles pay. The preferred fix is **more money at the end of each battle**, rather than lower prices.
