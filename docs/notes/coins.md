@@ -294,3 +294,10 @@ Sources: `docs/sources/gamefaqs/ps1-coin-seal-faq-glaziusfalconar.txt` (the coin
 ### Level-up thresholds (walkthrough) vs the code
 - The walkthrough's thresholds match the table at `8008af7c` (AOE 5 / 13 = codes 1 / 2), except it says POT 40 for level 1 → 2 where the code says 30.
 - **Forbidden coin report:** a reader told the walkthrough author they levelled a **Gain coin found at the Temple of Earth (hidden, chapter 6)** to Forbidden with MCP 160, CPC 60, RC 60, RNG 8, AOE 25, POT 150. Untested by the author. **Checked 29 Nov 2026:** that Gain coin has potential exactly 160 in two of the three stage versions, so the report holds. See "Coins from story battles".
+
+## Starting casts (goal 4B, built 29 Nov 2026)
+
+- **`patches/coin-casts.js`:** each shop coin's starting MCP (catalogue byte +7) becomes **2 × CPC**, capped at its potential and never lowered. 81 of 187 catalogue coins change (`tools/gen-coin-casts.js` → `patches/data/coin-casts.json`). Only 2 coins can't reach 2 casts within their potential (element 8, price 0, probably unsold); they go up to their potential.
+- Buying copies MCP into CP, so the coin starts full.
+- **Tested** (Aus, tier 5): the list shows Gruned as MCP `120/120`, CPC 60 (was 80/120). Bought: the record is `01 01 02 78 78 78 3c 46 …` = potential 120, MCP 120, CP 120, CPC 60. Screenshot `screenshots/coin-two-casts.png`.
+- **Level-ups still reset to 1 cast:** the level base table (`8008b078`, level 1 at `800106f4`) has MCP = CPC at every level (elemental: 40/40, 60/60, 80/80). Raising the base MCP could exceed a coin's potential (the level-up only needs potential 40/60/80). The safe lever would be halving the base CPC; not done, waiting on a decision.
