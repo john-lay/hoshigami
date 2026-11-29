@@ -11,6 +11,8 @@ Taken in DuckStation with the hack applied. Each is the game picture only (800×
 | `coin-two-casts.png` | **Two casts from a new coin (goal 4B).** Shop coins now start with MCP at twice their cost per cast: Gruned shows MCP `120/120` with CPC 60, so 2 casts per battle (it was 80, so 1). |
 | `forbidden-galema.png` | **A Forbidden coin in the story (goal 4).** The hidden coin in the chapter 6 Temple of Earth battle is now **Galema**, a finished Forbidden Earth coin: range and area ALL, POT 160, one cast per battle. (Shown in Organize → Coin, compared with Fazz's Gruned.) |
 | `engrave-no-random.png` | **Predictable engraving (goal 4C).** Two-seal engraving could randomly turn a coin into a different one ("Wow, I didn't expect this to happen."). Now it always does what the recipe says: "It turned out as expected." |
+| `tutorial-coin-help-1.png` | **Coin help in the tutorial (goal 4D).** Option → Tutorial → Coinfeigm → Coin's Statistics now explains the potential shown after the "/" (right panel, lower half). |
+| `tutorial-coin-help-3.png` | The same topic's last page, blank in the original, now has tips: casts per battle ≈ MCP ÷ CPC, what engraving can do, and that a level-up resets a coin's stats. |
 | `coin-potential-shop.png` | **Coin potential shown (goal 4D).** In the coin shop, MCP reads `100/120`: current MCP / the coin's potential (the ceiling MCP can grow to). The original game never shows the potential. |
 | `coin-potential-engrave.png` | The same on the engraving screen, where you pick a coin to improve. |
 | `coin-potential-party-menu.png` | The same in the party menu on the world map (Organize → Coin). |
