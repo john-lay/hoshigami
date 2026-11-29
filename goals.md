@@ -9,9 +9,9 @@ Agreed 28 Nov 2026. Supporting research: [hoshigami-pain-points.md](hoshigami-pa
 | 1. Permadeath switch | Done, tested (28 Nov 2026); story check done | — (optional: see which Leia scene plays with Permadeath OFF) |
 | 2. Fewer battle clicks | Done for now (28 Nov 2026): Navigation OFF by default (ending a turn: 6 → 4 presses); no Move / Cancel box (a move: 3 → 2); no Use Item / Cancel box (an item: 4 → 3); menu opens on End when RAP is spent | User to play and judge; Attack / Cast CF boxes kept on purpose |
 | 3. No grinding | Steps 3a–3e done: EXP and DEV ×2, leftovers carry over, +50% catch-up, enemies scale to the party average (none above average + 2), base EXP at least 10 | User to play a story stretch and judge the difficulty |
-| 4. Coins A–D | Research done (see notes). 4D step 1 built (29 Nov 2026): MCP shows as "93/120" (MCP / potential). 4A built (29 Nov 2026): rare seals sold from chapter 3, staggered; after buying a seal the shopkeeper now says "I climbed every tower for those seals. Enjoy!" (`shop-seal-line.js`, tested) | User to try 4D step 1 and 4A; decide 4C |
+| 4. Coins A–D | **All built and tested (29 Nov 2026).** 4A: rare seals sold from chapter 3, staggered, with a new shopkeeper line. 4B: shop coins start with 2 casts. 4C: two-seal engraving is never random. 4D: MCP shows as "93/120" (MCP / potential). Plus a finished Forbidden coin (Galema) as the Temple of Earth hidden item | User to play and judge |
 | 5. Title subtitle | Built 29 Nov 2026: "REFORGED" replaces the Japanese tagline (tested from a fresh boot) | User to judge the look |
-| 6. Easier to buy things | Added 29 Nov 2026. Research done: one instruction sets the battle money multiplier | Build ×2 and try it |
+| 6. Easier to buy things | Built 29 Nov 2026: battle money ×2 (tested) | User to play and judge |
 
 Details are under each goal below. How things work is in [docs/notes/](docs/notes/).
 
@@ -131,11 +131,11 @@ Play a stretch of the story with no optional battles. Boot the .cue in DuckStati
 - **Confirmations:** do you miss the Move / Use Item boxes?
 
 ### 2. Decisions waiting on you
-- **4C:** `patches/engrave-no-random.js` is built: it stops the random result whenever that path runs. It's harmless either way, but it's **not yet tested on the path where the roll actually happens** (probably two-seal engraving; how to engrave a second seal hasn't been worked out yet).
-- **4C follow-up:** should Forbidden coins be reachable in the story at all, for example by adding coins with potential 160 to the top shop tier?
+- **4C:** done 29 Nov 2026: the roll runs only in two-seal engraving; tested with a forced lucky roll (original turned Gruned into Gain; patched kept it). See coins.md.
+- **Forbidden coins in the story:** done 29 Nov 2026: the chapter 6 Temple of Earth hidden coin is a finished Galema (all three stage versions).
 - **6:** the money multiplier. ×2 to start, like EXP.
 - **4A:** decided 29 Nov 2026: option 2, staggered (Ell/Tys Emblem from chapter 3, the eight boost seals from mid-chapter 3, Halo from chapter 4). Built; prices 6,000–10,000 to be tuned after play.
-- **4B:** how many casts per battle a starting coin should give (the goal says 2–3).
+- **4B:** done 29 Nov 2026: 2 casts (MCP = 2 × CPC, capped at potential). Open: level-ups still reset a coin to 1 cast (base table MCP = CPC); halving the base CPC would fix it if wanted.
 - **After play-testing:** should the enemy average use the whole roster (as now) or only the top N characters?
 
 ### 3. Open research

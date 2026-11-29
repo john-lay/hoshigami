@@ -308,3 +308,12 @@ Sources: `docs/sources/gamefaqs/ps1-coin-seal-faq-glaziusfalconar.txt` (the coin
 - All three stage versions are patched: files 293 and 315 had the Gain at table index 14; file 33's table ended at index 13 (no coin). **File 315 is file 33 plus exactly that 12-byte record**, so adding it to file 33 repeats the developers' own fix.
 - **RNG 0 and AOE 0 display as ALL:** a Forbidden coin hits the whole map, once per battle (CPC = MCP), using the whole turn (RC 100).
 - **Tested:** a Galema record written into the LV65 save's coin bag shows correctly in Organize → Coin (screenshot `screenshots/forbidden-galema.png`). The pickup itself (chapter 6) isn't reachable from any save; the battle copies item coins verbatim (`8010f7bc`), as tested in Seitan Hills.
+
+## Two-seal engraving and the random result (tested 29 Nov 2026)
+
+- Engrave asks **"How many at a time? 1 seal / 2 seals"** (state `engrave_howmany`; `engrave_2seal` = Gruned + Fire chosen, at "Which seal next?").
+- **The roll (`800e97ec`) runs only in two-seal mode** (breakpoints: entry hit when the second seal was chosen; never in one-seal mode).
+- **Forced test** (branch at `800e9884` nopped so the roll "succeeds"), Gruned + Fire + Amu Crest:
+  - **Original** (`sw a0,256(s4)`): flag 800fb688 → 1, "Wow, I didn't expect this to happen.", Gruned became **Gain** (Earth, MCP 80/120, CPC 80).
+  - **Patched** (`engrave-no-random.js`, `sw zero`): flag stays 0, "It turned out as expected.", Gruned keeps Fire with the recipe's change (MCP 93 → 98, CPC 48 → 50, RC 60 → 62, POT 118 → 111). Screenshot `screenshots/engrave-no-random.png`.
+- So goal 4C is **built and tested**: two-seal engraving is now always predictable.
