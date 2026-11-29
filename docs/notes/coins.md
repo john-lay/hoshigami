@@ -2,6 +2,57 @@
 
 Found 28 Nov 2026 with the LV65 save (Aus coin shop, states `coinshop`, `engrave1`–`engrave3`).
 
+## Glossary: what the coin stats mean (29 Nov 2026)
+
+Coins are the game's spells. A character equips coins (usually 2; it depends on their deity) and casts one as an action.
+
+| Term | Stands for | What it means | Better is |
+|---|---|---|---|
+| **MCP** | Max Coinfeigm Points | The coin's fuel tank. It starts each battle full. Shown in the game. | higher |
+| **CP** | Coinfeigm Points | Fuel left right now. Each cast spends some; it refills slowly during the battle and fully afterwards. | — |
+| **CPC** | CP Cost | Fuel spent per cast. | lower |
+| **RC** | RAP Cost | Action points a cast costs. RAP is the per-turn action budget, and spending more of it delays your next turn, so a high RC makes casting slow. | lower |
+| **RNG** | Range | How many squares away you can target. | higher |
+| **AOE** | Area of effect | 1 square, a 5-square cross, a 13-square diamond, or a 25-square diamond. | bigger |
+| **POT** | Potency | Base power of damage or healing (elemental and cure coins). | higher |
+| **SR** | Success rate | Chance that a status effect lands (black coins only). | higher |
+| **Potential** | *(hidden, never shown)* | The ceiling MCP can grow to. Fixed when the coin is made; nothing ever changes it. | higher |
+
+### How they work together
+
+- **Casts per battle ≈ MCP ÷ CPC**, plus a little from slow refilling.
+  - A fresh shop coin has MCP 20 and CPC 20, so 1 cast.
+  - Gruned in the LV65 save has MCP 93 and CPC 48, so about 2 casts. That's after a lot of engraving.
+- **Engraving a seal** shifts a coin's stats: more MCP or POT, less CPC or RC, more range or area. Each seal does something different.
+  - MCP can only rise up to the coin's hidden **potential**.
+  - CPC and RC can only drop to half their starting values (from the coin FAQ).
+- **Levelling a coin up** (e.g. Grulla → Greis → Gruned → Gren → Greamu) happens through engraving once its stats pass the thresholds (table below, under "Can a story-only player get a Forbidden coin?").
+  - The next level hits harder and has better range and area.
+  - **The catch: a level-up resets the stats to the new level's starting values.** A level-3 coin starts at MCP 60 and CPC 60, which is 1 cast again. Each level-up trades casts for power until you engrave the coin back up.
+  - The MCP thresholds are 30 → 50 → 70 → **160** (Forbidden).
+- **Potential is a coin's true quality.** Two coins with the same name can have different potentials, and the game never shows it. A coin with potential 80 can never have more than 80 MCP, so it can never reach level 5 (that needs 160), and never as many casts per battle as a coin with higher potential.
+
+### What we can set, and what it changes
+
+| What to set | Effect on play | Where |
+|---|---|---|
+| **Starting MCP vs CPC** of shop coins | Casts per battle with a fresh coin (goal 4B). E.g. MCP 40, CPC 20 = 2 casts at once. | Shop catalogue, per tier |
+| **Potential** of shop coins | How far a coin can grow, in casts and in levels. 160 or more makes the Forbidden level reachable. | Shop catalogue |
+| **Shop tier** (what's on sale when) | How early good coins appear in the story. | Shop catalogue (what sets the tier is still open) |
+| **Price** | How soon you can afford them. More money per battle (goal 6) covers this from the other side. | Shop catalogue |
+| **Seal availability** | How quickly you can raise MCP, cut CPC and level up (goal 4A). | Seal shop lists |
+| **Enemy drops** | Not researched yet. | — |
+
+What the shop sells now:
+
+| Tier | Best potential | Typical new coin |
+|---|---|---|
+| 0 | 60 | level 1, MCP 20–30, CPC 20 (1 cast), about 1,000–1,300 money |
+| 3 | 120 | level 2, MCP 60–80, CPC 40 (1–2 casts), about 1,800–2,000 money |
+| 5 | 140 (elemental coins 120) | level 2–3, MCP 80–120, CPC 40–60, about 1,800–2,700 money |
+
+A battle pays a few thousand money (about 500 per kill, see [money.md](money.md)), so a new coin costs roughly one battle's pay.
+
 ## Where things are
 
 - **`SHOP.BIN`** (the town shops, including the coin shop and engraving) loads uncompressed at **`800da258`**, the same address as MAP.BIN and GAME.BIN.
