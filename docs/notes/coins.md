@@ -317,3 +317,20 @@ Sources: `docs/sources/gamefaqs/ps1-coin-seal-faq-glaziusfalconar.txt` (the coin
   - **Original** (`sw a0,256(s4)`): flag 800fb688 → 1, "Wow, I didn't expect this to happen.", Gruned became **Gain** (Earth, MCP 80/120, CPC 80).
   - **Patched** (`engrave-no-random.js`, `sw zero`): flag stays 0, "It turned out as expected.", Gruned keeps Fire with the recipe's change (MCP 93 → 98, CPC 48 → 50, RC 60 → 62, POT 118 → 111). Screenshot `screenshots/engrave-no-random.png`.
 - So goal 4C is **built and tested**: two-seal engraving is now always predictable.
+
+## Seal rewards from story battles (goal 4A part 2, built 29 Nov 2026)
+
+- Battle header (STG.DAT section 0): **+0x18 and +0x1a are the victory bonus items**, +0x1c/+0x1e the hidden pickups. Every story battle leaves +0x1a empty (-1), so a seal goes there and nothing is removed.
+- `patches/seal-rewards.js` (data from `tools/gen-seal-rewards.js`, which matches battles by their four item IDs, so every copy on the disc is patched; each of these has one copy):
+
+  | Ch. | Battle (file) | Added | Use |
+  |---|---|---|---|
+  | 2 | Clair Mountains (7) | Ell Emblem | RNG +1 |
+  | 2 | Savah Canal (8) | Harmony | Zepherd + Green + Harmony |
+  | 2 | Fort Yugo (10) | Tys Emblem | AOE +1 |
+  | 2 | Queld (11) | Death | Blista + Blue + Death |
+  | 3 | Echo Forest (42) | Tys Crest | Greis + Red + Tys Crest |
+  | 3 | Mount Tesina (43) | Life | Gaiz + Brown + Life |
+  | 3 | Inside Temple of Water (21) | Halo | level up |
+
+- **Tested** in `sandywin` (Tower floor, bonus Flame in slot 1) by writing Ell Emblem / Halo into slot 2 in RAM: the victory screen lists both items, and the seal count in the save block went 0 → 1 (`800989a3`/`800989d6`). Screenshot `screenshots/seal-reward-bonus.png`. The story battles themselves weren't played.
