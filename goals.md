@@ -147,6 +147,9 @@ Play a stretch of the story with no optional battles. Boot the .cue in DuckStati
 - Optional: which Leia scene plays with Permadeath OFF.
 
 ### 4. Not yet built
+- **Shopkeeper line after buying (noted 29 Nov 2026):** the coin shop says "Thanks a lot! / You can find a lot of seals / inside the towers." That no longer fits now that the shops sell the rare seals (4A). Replace it with something tongue-in-cheek, along the lines of "I've gone to the trouble of gathering the rare seals from the towers for you".
+  - The lines are separate strings in SHOP.BIN: `800da9e4` "You can find a lot of seals" (room for **27** characters) and `800daa00` "inside the towers." (room for **19**). Text that fits can be swapped in place; anything longer means pointing the message at new text elsewhere.
+  - Ideas that fit: "I climbed every tower for / those seals. Enjoy!", or "No need for the towers. / I did the climbing!"
 - **The release pipeline:** an xdelta against the Redump Track 1 (EDC/ECC regenerated), a PPF, and a PSP/Vita EBOOT tested on POPS.
 - **PSP EBOOT artwork (wanted, 29 Nov 2026):** a good cover image for the PSP's game menu. A PSP EBOOT can carry:
   - `ICON0.PNG`, 144×80: the icon in the game list;
