@@ -13,6 +13,7 @@ Taken in DuckStation with the hack applied. Each is the game picture only (800×
 | `engrave-no-random.png` | **Predictable engraving (goal 4C).** Two-seal engraving could randomly turn a coin into a different one ("Wow, I didn't expect this to happen."). Now it always does what the recipe says: "It turned out as expected." |
 | `tutorial-coin-help-1.png` | **Coin help in the tutorial (goal 4D).** Option → Tutorial → Coinfeigm → Coin's Statistics now explains the potential shown after the "/" (right panel, lower half). |
 | `tutorial-coin-help-3.png` | The same topic's last page, blank in the original, now has tips: casts per battle ≈ MCP ÷ CPC, what engraving can do, and that a level-up resets a coin's stats. |
+| `tutorial-tower-of-trial.png` | **Tutorial kept accurate (goal 4A).** The Tower of Trial page used to say rare seals "cannot be purchased from engravers"; now that the shops sell them, it reads "…rare seals that engravers sell only at a high price." |
 | `coin-potential-shop.png` | **Coin potential shown (goal 4D).** In the coin shop, MCP reads `100/120`: current MCP / the coin's potential (the ceiling MCP can grow to). The original game never shows the potential. |
 | `coin-potential-engrave.png` | The same on the engraving screen, where you pick a coin to improve. |
 | `coin-potential-party-menu.png` | The same in the party menu on the world map (Organize → Coin). |

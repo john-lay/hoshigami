@@ -21,4 +21,8 @@ Found 29 Nov 2026.
 
 - `python tools/tutorial/make_coin_help.py` → `patches/data/tutorial-coin-help.json` → `patches/tutorial-coin-help.js`.
 - **Tested** from a fresh boot of the release disc: screenshots `screenshots/tutorial-coin-help-1.png`, `-3.png`.
-- **Still outdated:** the Tower of Trial page (`TU/T4.CAT`) says rare seals "cannot be purchased from engravers". Same method can fix it.
+
+## Tower of Trial (TU/T4.CAT), fixed 29 Nov 2026
+
+- The sentence "…rare seals that | cannot be purchased from engravers." now ends "…rare seals that | engravers sell only at a high price." Only the right panel (`0xdc64`) changes: its first two lines are cleared and redrawn. `python tools/tutorial/make_tower_text.py` → `patches/data/tutorial-tower.json` → `patches/tutorial-tower.js`.
+- **Tested** from a fresh boot; screenshot `screenshots/tutorial-tower-of-trial.png`.
