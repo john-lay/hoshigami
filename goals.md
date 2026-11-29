@@ -139,9 +139,8 @@ Play a stretch of the story with no optional battles. Boot the .cue in DuckStati
 - **After play-testing:** should the enemy average use the whole roster (as now) or only the top N characters?
 
 ### 3. Open research
-- What decides the shop stock tier (story progress?). Seal and coin shops use the same tier.
 - What the engraving "mode" (shop struct +240) means.
-- Whether story battles or chests ever give a coin with potential 160 or more.
+- Which of the three Temple of Earth stage files the story loads (two have the potential-160 Gain coin, one has no coin). Coins dropped by session kills: not checked.
 - Whether DEV uses the same level-difference table as EXP.
 - The per-battle enemy level caps in story battles.
 - Optional: which Leia scene plays with Permadeath OFF.
