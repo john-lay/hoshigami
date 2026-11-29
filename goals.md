@@ -10,7 +10,7 @@ Agreed 28 Nov 2026. Supporting research: [hoshigami-pain-points.md](hoshigami-pa
 | 2. Fewer battle clicks | Done for now (28 Nov 2026): Navigation OFF by default (ending a turn: 6 → 4 presses); no Move / Cancel box (a move: 3 → 2); no Use Item / Cancel box (an item: 4 → 3); menu opens on End when RAP is spent | User to play and judge; Attack / Cast CF boxes kept on purpose |
 | 3. No grinding | Steps 3a–3e done: EXP and DEV ×2, leftovers carry over, +50% catch-up, enemies scale to the party average (none above average + 2), base EXP at least 10 | User to play a story stretch and judge the difficulty |
 | 4. Coins A–D | Research done (see notes). 4D step 1 built (29 Nov 2026): MCP shows as "93/120" (MCP / potential). 4A built (29 Nov 2026): rare seals sold from chapter 3, staggered; after buying a seal the shopkeeper now says "I climbed every tower for those seals. Enjoy!" (`shop-seal-line.js`, tested) | User to try 4D step 1 and 4A; decide 4C |
-| 5. Title subtitle | Not started | Decide the art |
+| 5. Title subtitle | Built 29 Nov 2026: "REFORGED" replaces the Japanese tagline (tested from a fresh boot) | User to judge the look |
 | 6. Easier to buy things | Added 29 Nov 2026. Research done: one instruction sets the battle money multiplier | Build ×2 and try it |
 
 Details are under each goal below. How things work is in [docs/notes/](docs/notes/).
