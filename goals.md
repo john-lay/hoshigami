@@ -11,6 +11,7 @@ Agreed 28 Nov 2026. Supporting research: [hoshigami-pain-points.md](hoshigami-pa
 | 3. No grinding | Steps 3a–3e done: EXP and DEV ×2, leftovers carry over, +50% catch-up, enemies scale to the party average (none above average + 2), base EXP at least 10 | User to play a story stretch and judge the difficulty |
 | 4. Coins A–D | Research done (see notes) | Decide 4C (random engraving off?) and which seals to add (4A) |
 | 5. Title subtitle | Not started | Decide the art ("Redux" or "Easy Type") |
+| 6. Easier to buy things | Added 29 Nov 2026. Research done: one instruction sets the battle money multiplier | Build ×2 and try it |
 
 Details are under each goal below. How things work is in [docs/notes/](docs/notes/).
 
@@ -78,13 +79,21 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
 - **The game already previews the result** before you confirm. 4D step 3 exists already.
 - **Seal shop stock** is 6 tiers of item-ID lists in SHOP.BIN. Night, Halo, Light, Darkness and others are never sold, so 4A is a data change.
 - **MCP never grows from use, only from engraving**, up to a hidden potential that never changes.
-- **Forbidden coins don't depend on the random roll.** They can still be reached by a normal level-up once the stats are high enough, and from Tower of Vugtis drops. Turning the randomness off only removes a lucky shortcut (and the unlucky outcomes).
-- **Still open:** what decides the shop tier; what the engraving "mode" means; shop coins' starting MCP and CPC (for 4B).
+- **Correction (29 Nov 2026): Forbidden coins are out of reach in the story.** Both routes (a normal level-up, or a lucky random roll) need a coin whose hidden potential is at least 160, and potential never changes. The coin shop's best is 140, and its best elemental coins are 120. The LV65 save, which went through the whole story, has nothing above 140. So in the unmodified game Forbidden coins effectively come only from Tower of Vugtis drops, and the Tower is optional, so it doesn't count for our main test.
+  - **For 4C** this means turning the randomness off costs a story player nothing. To make Forbidden coins part of the story, we'd have to add coins with potential 160, for example in the top shop tier.
+  - Not checked: coins dropped in story battles or found in chests.
+- **For 4B:** a fresh shop coin has MCP 20–30 and CPC 20, so 1 cast. Every coin's stats are listed in the shop catalogue in SHOP.BIN (see coins.md).
+- **Still open:** what decides the shop tier; what the engraving "mode" means.
 
 ### 5. Title screen with a subtitle
 - Add a subtitle under the HOSHIGAMI logo. The candidates are **"Redux"**, **"Easy Type"** and **"Plus"**.
 - The Remix title screen is the inspiration, but the artwork will be our own.
 - Who draws it is still to be decided. The new image has to fit the original's size and colour limits (probably the PS1's TIM image format).
+
+### 6. Easier to buy things
+- **Added 29 Nov 2026.** Coins and seals cost a lot compared with what battles pay. The preferred fix is **more money at the end of each battle**, rather than lower prices.
+- **Research (29 Nov 2026), details in [docs/notes/money.md](docs/notes/money.md):** each kill adds about 500 to the battle's pot (1000 for some units), and the pot is scaled once when the battle ends. Changing one instruction there gives ×2 (or ×4). The multiplier is a **setting in the patch build**, like the EXP one, so it can be tuned after playing.
+- It also applies to Tower battles. That's fine, since we don't count on the Tower.
 
 ## Not goals for now
 
@@ -100,7 +109,7 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
   - a PSP/Vita EBOOT build
 - It's built one small step at a time: build a piece, play it, adjust, then the next.
 
-## Next (updated 28 Nov 2026, end of session)
+## Next (updated 29 Nov 2026)
 
 ### 1. Play-test (you)
 Play a stretch of the story with no optional battles. Boot the .cue in DuckStation; the PPF next to it holds every patch. Watch for:
@@ -109,16 +118,18 @@ Play a stretch of the story with no optional battles. Boot the .cue in DuckStati
 - **Confirmations:** do you miss the Move / Use Item boxes?
 
 ### 2. Decisions waiting on you
-- **4C:** turn random engraving off? Recommended. Forbidden coins stay reachable by levelling up and from Tower drops.
+- **4C:** turn random engraving off? Recommended: in the story it removes only bad luck, because the lucky Forbidden result needs a potential no story coin has.
+- **4C follow-up:** should Forbidden coins be reachable in the story at all, for example by adding coins with potential 160 to the top shop tier?
+- **6:** the money multiplier. ×2 to start, like EXP.
 - **4A:** which rare seals should shops sell (Night, Halo, Light, Darkness, crests…), and from which stage of the story?
 - **4B:** how many casts per battle a starting coin should give (the goal says 2–3).
 - **5:** the subtitle wording ("Redux", "Easy Type", "Plus") and who draws it.
 - **After play-testing:** should the enemy average use the whole roster (as now) or only the top N characters?
 
 ### 3. Open research
-- What decides the seal shop's stock tier (story progress?), and where the coin shop's stock table is.
+- What decides the shop stock tier (story progress?). Seal and coin shops use the same tier.
 - What the engraving "mode" (shop struct +240) means.
-- Shop coins' starting MCP and CPC (needed for 4B).
+- Whether story battles or chests ever give a coin with potential 160 or more.
 - Whether DEV uses the same level-difference table as EXP.
 - The per-battle enemy level caps in story battles.
 - Optional: which Leia scene plays with Permadeath OFF.

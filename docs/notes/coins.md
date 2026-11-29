@@ -74,10 +74,30 @@ Found 28 Nov 2026 with the LV65 save (Aus coin shop, states `coinshop`, `engrave
   4. if the new coin is at its **top level** (`80057450`, SLUS: level 5 for elemental coins, i.e. the Forbidden tier), sets CPC and POT equal to MCP, but only keeps the result when **MCP ≥ 160**; otherwise it re-initialises the stats (`800e96ac`);
   5. cancels the surprise if the new MCP would exceed the old coin's potential.
 - So a lucky roll can turn a level 4 coin with MCP ≥ 160 into a Forbidden coin. That's the same rule Remix documents. But the roll is far more often a sideways move or a step down: a different element, or level −1.
-- **Forbidden coins don't depend on the roll.** There are two other routes:
-  - **Normal level-up through engraving.** `800e8f5c` (SHOP.BIN) allows elemental coins to go up to level 5. From level 4 it needs the thresholds for potential, MCP, RNG, AOE and POT from the level table, plus CPC and RC low enough (`800e9360`).
-  - **Tower of Vugtis drops** (from the walkthrough): Galema on floors 16–20, Greamu on floors 81–85.
-- **Conclusion:** turning the random result off (`800e988c` → `sw zero, 256(s4)`) makes every engraving match its preview. Forbidden coins stay reachable by levelling up and by Tower drops. What's lost is only the lucky shortcut, which skips the other thresholds when MCP is at least 160.
+  - The MCP check is on the copied coin's own MCP (`800e9af8`: struct +264 = new coin +4), and MCP can never be above potential.
+
+### Can a story-only player get a Forbidden coin? (checked 29 Nov 2026)
+
+**Short answer: no, not from coins the shop sells.** Both routes need a hidden potential of at least 160, and nothing the shop sells has one.
+
+- **Normal level-up** (`800e8f5c`, SHOP.BIN). The rule table is in SLUS at **`8008af7c`**: one pointer per element, then 8 bytes for each current level: min potential, min MCP, max CPC, max RC, min RNG, min AOE, min SR, min POT. CPC and RC are checked only for level 4 → 5 (`800e9360`). Elemental coins (elements 0–5):
+
+  | Level up | Potential | MCP | CPC | RC | RNG | AOE | POT |
+  |---|---|---|---|---|---|---|---|
+  | 1 → 2 | 40 | 30 | – | – | 6 | 0 | 30 |
+  | 2 → 3 | 60 | 50 | – | – | 6 | 1 | 60 |
+  | 3 → 4 | 80 | 70 | – | – | 6 | 2 | 110 |
+  | **4 → 5 (Forbidden)** | **160** | **160** | ≤ 60 | ≤ 60 | 8 | 2 | 160 |
+
+- **The random roll** keeps a Forbidden result only if MCP ≥ 160, so it also needs potential ≥ 160.
+- **Potential never changes.** The level-up (`800eba98`) resets MCP, CPC, RC, RNG, AOE, SR and POT to the new level's base stats (table at `8008b078`, 7 bytes per level; level 1 is at `800106f4`), but never byte 3. At 4 → 5 it keeps MCP and sets CPC = POT = MCP.
+- **Coin shop catalogue:** SHOP.BIN **`800f6ed4`**, 6 tiers × 35 coins × 16 bytes. Same tier index as the seal shop (struct +120). Each coin: +0 price (halfword), +4 element, +5 level − 1, +6 potential, +7 MCP, +8 CPC, +9 RC, +10 RNG, +11 AOE, +12 SR, +13 POT. Copied into the shop struct by `800eb650`.
+  - **Highest potential per tier:** 60, 80, 80, 120, 120, 140. Elemental coins stop at **120**; the 140 is a non-elemental coin.
+  - **Fresh coins are weak:** a tier 0 coin has MCP 20–30 and CPC 20, so 1 cast. That's the starting point for 4B.
+- **The LV65 save agrees:** 38 coins, highest potential 140, none ≥ 160.
+- **Not checked:** coins dropped in story battles (a session kill on a mage can drop a coin) and coins from chests or events. One of those could carry potential ≥ 160, but the LV65 save, which went through the whole story, has none.
+- **Tower of Vugtis drops** (from the walkthrough): Galema on floors 16–20, Greamu on floors 81–85. The Tower is optional, so this doesn't count for our main test.
+- **Conclusion:** in the unmodified game, Forbidden coins are effectively Tower-only. Turning the random result off (`800e988c` → `sw zero, 256(s4)`) costs a story player nothing, because the lucky shortcut needed a potential of 160 too. To make Forbidden coins part of the story, we'd have to raise potentials, for example by selling some top-tier coins with potential 160.
 
 ## Seal shop stock (goal 4A)
 
