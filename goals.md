@@ -10,7 +10,7 @@ Agreed 28 Nov 2026. Supporting research: [hoshigami-pain-points.md](hoshigami-pa
 | 2. Fewer battle clicks | Done for now (28 Nov 2026): Navigation OFF by default (ending a turn: 6 → 4 presses); no Move / Cancel box (a move: 3 → 2); no Use Item / Cancel box (an item: 4 → 3); menu opens on End when RAP is spent | User to play and judge; Attack / Cast CF boxes kept on purpose |
 | 3. No grinding | Steps 3a–3e done: EXP and DEV ×2, leftovers carry over, +50% catch-up, enemies scale to the party average (none above average + 2), base EXP at least 10 | User to play a story stretch and judge the difficulty |
 | 4. Coins A–D | **All built and tested (29 Nov 2026).** 4A: rare seals sold from chapter 3, staggered, with a new shopkeeper line, and seven of them awarded by chapter 2–3 story battles first. 4B: shop coins start with 2 casts. 4C: two-seal engraving is never random. 4D: MCP shows as "93/120" (MCP / potential), and the tutorial's Coin's Statistics pages explain potential, casts, engraving and level-ups. Plus a finished Forbidden coin (Galema) as the Temple of Earth hidden item | User to play and judge |
-| 5. Title subtitle | Built 29 Nov 2026: "REFORGED" replaces the Japanese tagline (tested from a fresh boot) | User to judge the look |
+| 5. Title subtitle | Built 29 Nov 2026: "REFORGED" replaces the Japanese tagline (tested from a fresh boot); user approved the look | — |
 | 6. Easier to buy things | Built 29 Nov 2026: battle money ×2 (tested) | User to play and judge |
 
 Details are under each goal below. How things work is in [docs/notes/](docs/notes/).
@@ -122,32 +122,33 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
   - a PSP/Vita EBOOT build
 - It's built one small step at a time: build a piece, play it, adjust, then the next.
 
-## Next (updated 29 Nov 2026)
+## Next (updated end of 29 Nov 2026)
+
+**All six goals are built** (21 patch sets). The full build is in `out/release/Hoshigami Reforged.cue` (all patches baked in, EDC/ECC correct; no PPF needed) and the PSP EBOOT at `out/pbp/PSP/GAME/HOSHIGAMI/EBOOT.PBP`. Rebuild both with `sh tools/make-eboot.sh`.
 
 ### 1. Play-test (you)
-Play a stretch of the story with no optional battles. Boot the .cue in DuckStation; the PPF next to it holds every patch. Watch for:
-- **Battles:** do they feel fair now that enemies scale to the party average? (Not yet seen in a real story battle.)
-- **Levelling:** does everyone level at a decent pace, or do stragglers shoot up too fast? Lever: `CATCHUP` in exp-awards.js. If top characters stall: `EXP_MIN` in exp-table.js.
+Start a **new game** (save states hold old code) and play chapter 1 into chapter 2 with no optional battles. Watch for:
+- **Battles:** do they feel fair with enemies scaled to the party average? (Never seen in a real story battle.)
+- **Levelling:** decent pace for everyone? Levers: `CATCHUP` in exp-awards.js, `EXP_MIN` in exp-table.js.
+- **Money and prices:** ×2 battle money vs coin/seal prices (seals 6,000–10,000, `patches/seal-prices.js`).
+- **Coins:** 2 casts per new shop coin; first seal rewards in chapter 2 (Clair Mountains, Savah Canal, Fort Yugo, Queld).
 - **Confirmations:** do you miss the Move / Use Item boxes?
+- **On a real PSP:** the EBOOT boots and plays (only tested in DuckStation).
 
-### 2. Decisions waiting on you
-- **4C:** done 29 Nov 2026: the roll runs only in two-seal engraving; tested with a forced lucky roll (original turned Gruned into Gain; patched kept it). See coins.md.
-- **Forbidden coins in the story:** done 29 Nov 2026: the chapter 6 Temple of Earth hidden coin is a finished Galema (all three stage versions).
-- **6:** the money multiplier. ×2 to start, like EXP.
-- **4A:** decided 29 Nov 2026: option 2, staggered (Ell/Tys Emblem from chapter 3, the eight boost seals from mid-chapter 3, Halo from chapter 4). Built; prices 6,000–10,000 to be tuned after play.
-- **4B:** done 29 Nov 2026: 2 casts (MCP = 2 × CPC, capped at potential). Open: level-ups still reset a coin to 1 cast (base table MCP = CPC); halving the base CPC would fix it if wanted.
-- **After play-testing:** should the enemy average use the whole roster (as now) or only the top N characters?
+### 2. Decisions after play-testing
+- Level-ups still reset a coin to 1 cast (base MCP = CPC); halving the base CPC would fix it.
+- Enemy average: whole roster (as now) or only the top N characters.
+- Tuning: money multiplier, seal prices, EXP catch-up.
 
-### 3. Open research
+### 3. Open research (optional)
 - What the engraving "mode" (shop struct +240) means.
-- Which of the three Temple of Earth stage files the story loads (two have the potential-160 Gain coin, one has no coin). Coins dropped by session kills: not checked.
-- Whether DEV uses the same level-difference table as EXP.
-- The per-battle enemy level caps in story battles.
-- Optional: which Leia scene plays with Permadeath OFF.
+- Which Temple of Earth stage file the story loads (all three are patched anyway). Coins dropped by session kills.
+- Whether DEV uses the same level-difference table as EXP; per-battle enemy level caps.
+- Which Leia scene plays with Permadeath OFF.
 
 ### 4. Not yet built
-- **The release pipeline:** an xdelta against the Redump Track 1 (the EDC/ECC-correct image now comes from `tools/make-disc.js`). Personal PSP EBOOT built 29 Nov 2026 (`sh tools/make-eboot.sh`; not yet tried on a real PSP).
-- **PSP EBOOT artwork (wanted, 29 Nov 2026):** a good cover image for the PSP's game menu. A PSP EBOOT can carry:
+- **Release:** an xdelta patch against the Redump Track 1 (from `out/release/`), plus a readme / project page (screenshots and captions in `screenshots/`, text-only features listed at the end of its README).
+- **PSP EBOOT (built 29 Nov 2026, `sh tools/make-eboot.sh`):** a good cover image for the PSP's game menu. A PSP EBOOT can carry:
   - `ICON0.PNG`, 144×80: the icon in the game list;
   - `PIC1.PNG`, 480×272: the full-screen background when the game is selected;
   - `PIC0.PNG`, 310×180: an optional overlay drawn on top of the background.
