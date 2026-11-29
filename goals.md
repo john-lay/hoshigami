@@ -146,7 +146,7 @@ Play a stretch of the story with no optional battles. Boot the .cue in DuckStati
 - Optional: which Leia scene plays with Permadeath OFF.
 
 ### 4. Not yet built
-- **The release pipeline:** an xdelta against the Redump Track 1 (EDC/ECC regenerated), a PPF, and a PSP/Vita EBOOT tested on POPS.
+- **The release pipeline:** an xdelta against the Redump Track 1 (the EDC/ECC-correct image now comes from `tools/make-disc.js`). Personal PSP EBOOT built 29 Nov 2026 (`sh tools/make-eboot.sh`; not yet tried on a real PSP).
 - **PSP EBOOT artwork (wanted, 29 Nov 2026):** a good cover image for the PSP's game menu. A PSP EBOOT can carry:
   - `ICON0.PNG`, 144×80: the icon in the game list;
   - `PIC1.PNG`, 480×272: the full-screen background when the game is selected;

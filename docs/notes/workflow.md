@@ -61,3 +61,10 @@ node tools/ds.js card <file.gme|.mcd>                   # memory card in slot 1,
 - `node tools/make-disc.js` writes `out/release/Hoshigami Reforged.cue` + 5 tracks: every patch baked into Track 1, with each touched sector's EDC/ECC recomputed (35 sectors). It self-tests the EDC/ECC code against untouched original sectors first.
 - Checked: all 232,993 Mode 2 data sectors have a valid EDC (3,207 Form 2 sectors carry none). Boots in DuckStation without the PPF (`DS_CUE=<cue> node tools/ds.js start`): REFORGED title, Permadeath row, Navigation OFF.
 - This image is the input for the PSP EBOOT and for an xdelta release patch.
+
+## PSP EBOOT (personal build, 29 Nov 2026)
+
+- `sh tools/make-eboot.sh` → `out/pbp/PSP/GAME/HOSHIGAMI/EBOOT.PBP` (212 MB, compression 9). Copy the `PSP` folder to the memory stick root; needs custom firmware.
+- Uses **PSXPackager v1.6.3** (`tools/psxpackager-1.6.3/`, git-ignored; github.com/RupertAvery/PSXPackager). v1.8.0 needs the .NET 10 runtime, which this PC doesn't have. Run with `-v 1`: its progress bar crashes without a real console.
+- PSXPackager's database names the game "Hoshigami - Running Blue Earth" (sic); `tools/pbp-title.js` sets the XMB title to "Hoshigami: Reforged". `tools/pbp-info.js` lists sections, PARAM.SFO and checks the embedded PNGs.
+- **Checked:** ICON0/PIC0/PIC1 embedded byte-identical; boots in DuckStation from the PBP (intro movie plays, REFORGED title); extracted back to BIN/CUE it is bit-identical to `out/release` (Track 1 and all 4 audio tracks, TOC intact). Not yet run on real PSP hardware.
