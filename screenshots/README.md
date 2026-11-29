@@ -15,3 +15,11 @@ Taken in DuckStation with the hack applied. Each is the game picture only (800×
 | `settings-permadeath-navigation-off.png` | **Settings (goals 1 and 2).** The new **Permadeath** row (OFF by default: fallen characters come back after the battle), and **Navigation** OFF by default (fewer confirmation prompts in battle). |
 
 Taken with DuckStation's Screenshot hotkey (F10, saved to `tools/duckstation/screenshots/`) and moved here by `sh tools/snap.sh <name>`.
+
+## Features to list on the project page as text (no screenshot)
+
+These only show during a real story battle, so they're described rather than pictured (decided 29 Nov 2026):
+- **More EXP:** EXP and DEV ×2, leftover EXP carries over on level-up, and characters behind the party average catch up faster.
+- **Fairer enemies:** enemies scale to the party's average level, and none is more than 2 levels above it.
+- **Permadeath switch:** with Permadeath OFF, a fallen character comes back after the battle.
+- **Fewer confirmations:** no Move / Cancel or Use Item / Cancel box.
