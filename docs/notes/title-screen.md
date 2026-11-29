@@ -32,7 +32,7 @@ Found 29 Nov 2026 (state `title`).
 - `title-bg-x3.png` (the same at 3× for drawing on),
 - `bg-left.png`, `bg-right.png`, `menu-text-sheet.png`, `cursor-box.png`.
 
-The converters are `tools/tim2png.js <file> <offset hex> <out.png> [palette]` and `tools/title-bg.js <out.png> [scale]`. A PNG → TIM converter (with 256-colour reduction per half) is still to be written when the new art exists.
+The converters are `tools/tim2png.js <file> <offset hex> <out.png> [palette]` and `tools/title-bg.js <out.png> [scale]`. The way back (PNG → TIM, new colours placed in unused palette entries) is `tools/title/make_tim.py`; see below.
 
 ## Built: "REFORGED" in place of the Japanese tagline (29 Nov 2026)
 

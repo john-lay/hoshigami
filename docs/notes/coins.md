@@ -38,7 +38,7 @@ Coins are the game's spells. A character equips coins (usually 2; it depends on 
 |---|---|---|
 | **Starting MCP vs CPC** of shop coins | Casts per battle with a fresh coin (goal 4B). E.g. MCP 40, CPC 20 = 2 casts at once. | Shop catalogue, per tier |
 | **Potential** of shop coins | How far a coin can grow, in casts and in levels. 160 or more makes the Forbidden level reachable. | Shop catalogue |
-| **Shop tier** (what's on sale when) | How early good coins appear in the story. | Shop catalogue (what sets the tier is still open) |
+| **Shop tier** (what's on sale when) | How early good coins appear in the story. | Global, by story progress (see "What sets the shop tier") |
 | **Price** | How soon you can afford them. More money per battle (goal 6) covers this from the other side. | Shop catalogue |
 | **Seal availability** | How quickly you can raise MCP, cut CPC and level up (goal 4A). | Seal shop lists |
 | **Enemy drops** | Not researched yet. | — |
@@ -113,8 +113,8 @@ A battle pays a few thousand money (about 500 per kill, see [money.md](money.md)
 - ~~So the PS1 version does have the random change, for one seal as well as two.~~ **Corrected 29 Nov 2026: the code exists, but ordinary one-seal engraving never reaches it.** See "When does the roll run?" below.
 - **Simplest fix for goal 4C:** never set the flag. At `800e988c`, change `sw a0, 256(s4)` to `sw zero, 256(s4)`.
   - Every engraving would then give its preview.
-  - **Trade-off:** it also removes the lucky outcomes, and possibly the only way to get Forbidden coins. That needs checking before deciding.
-- **Still to find out:** what the mode values mean (seal count? seal kind?).
+  - **Trade-off:** it also removes the lucky outcomes. Checked: those need MCP 160 too, so a story player loses almost nothing. **Built and tested** (see "Two-seal engraving and the random result").
+- **Still to find out:** what the mode values mean (one-seal engraving used mode 9).
 
 ### When does the roll run? (tested 29 Nov 2026)
 
@@ -123,9 +123,9 @@ A battle pays a few thousand money (about 500 per kill, see [money.md](money.md)
   - `a2 == 0`: preview only;
   - `a2 != 0`: goes to `800e7f98`, which applies seals (`800eb748`, the seal list table `800f6d0c`) and then calls the roll.
 - **`a2` is a menu cursor:** the word at +1048 of a menu object at `800c41c0` + n × 1180 (n = caller's s3 +104), loaded at `800e7c88`. It was 0 in all 279 calls during the tests.
-- **Which menu and which cursor isn't known yet.** It may be the second seal slot (two-seal engraving). Choosing "No" at "Engrave the coin?" goes back to the seal list; how to fill the second Seal slot hasn't been found.
+- **Answered later the same day:** it's the "How many at a time? 1 seal / 2 seals" choice at the start of Engrave. The roll runs only for 2 seals.
 - The result is decided at `800e2868` (`lw v1, 256(s1)`); the flag is also read each frame at `800e2a40` and at `800e2acc`.
-- **`patches/engrave-no-random.js`** (`800e988c` → `sw zero`) stops the random result if the roll ever runs. It's harmless, but it hasn't been tested on a path that actually rolls.
+- **`patches/engrave-no-random.js`** (`800e988c` → `sw zero`) stops the random result if the roll ever runs. Tested on the two-seal path with a forced lucky roll (see "Two-seal engraving and the random result").
 
 ### What the random result does, and Forbidden coins (checked 28 Nov 2026)
 
@@ -259,14 +259,14 @@ A battle pays a few thousand money (about 500 per kill, see [money.md](money.md)
 - **Tested 29 Nov 2026** with `build.js --ram` on the shop's Buy list (Greis `100/120`, Gruned `80/120`, Cure Re `120/120`) and on the engraving coin picker.
   - An 18 px shift leaves a small gap on each side for a 7-letter name plus a 3-digit MCP. 24 px ran into the name.
   - A 3-digit CPC would leave only 2 px before it.
-- **Not yet looked at:** the world-map menu's coin screen and the SLUS callers' screens; a fresh boot through the PPF.
+- **Later checks:** the world-map menu's coin screen (Organize → Coin) shows it too (`screenshots/coin-potential-party-menu.png`), and it works from a fresh boot of the patched disc. One more SLUS caller's screen hasn't been identified.
 
 ## From the strategy guides (29 Nov 2026)
 
 Sources: `docs/sources/gamefaqs/ps1-coin-seal-faq-glaziusfalconar.txt` (the coin FAQ) and `ps1-walkthrough-boko.txt` (the walkthrough).
 
 ### One seal or two
-- The coin shop's Engrave option asks whether to engrave **one seal or two** at a time (walkthrough). That fits the code: the random roll only runs when a menu cursor is non-zero (see "When does the roll run?"). **So the random result is most likely a two-seal-only thing**, which matches what's documented for Remix. Not yet tested: how to pick "2 seals" in the menu wasn't found in the 29 Nov test, which used the `engrave1` state, already past that choice.
+- The coin shop's Engrave option asks whether to engrave **one seal or two** at a time (walkthrough). That fits the code: the random roll only runs when a menu cursor is non-zero (see "When does the roll run?"). **So the random result is most likely a two-seal-only thing**, which matches what's documented for Remix. **Confirmed later the same day:** Engrave asks "How many at a time?" first, and only "2 seals" can roll (see "Two-seal engraving and the random result").
 - Two-seal combinations are where the power is. Some do far more than either seal alone (coin FAQ section 5):
   - **Level up for cheap:** the level-1 seals of the two elements that "assist the strong" and "assist the weak" element (e.g. two plain level-1 seals) level a coin up, as do two level-2s, two level-3s or two level-4s of that pair, provided the coin meets the stat thresholds.
   - **Big stat boosts:** two level-7 ("Power") seals of the coin's own element: MCP +10, CPC −2, RC −2, AOE +1 step, POT +4 (walkthrough). One level-1 seal of the coin's element plus a level-7 of the same: MCP +10, AOE up.

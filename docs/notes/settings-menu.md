@@ -100,7 +100,7 @@ Each table has 5 entries and 3 spare bytes after them:
   | 9 | Vibration |
   | 10 | Sound |
 
-  Other bits are used elsewhere (0, 1, 11 and 13 by GAME.BIN). **Permadeath uses bit 14**, with 1 = ON. No code on the disc was seen to touch it, but that's still to be confirmed during a battle.
+  Other bits are used elsewhere (0, 1, 11 and 13 by GAME.BIN). **Permadeath uses bit 14**, with 1 = ON. Confirmed in battle (28 Nov 2026): `patches/permadeath-battle.js` reads it, and the OFF/ON tests behaved as expected (battle-death.md).
 - **`800f34a0`** packs the menu into the word when you leave. **`800f37f4`** unpacks it when the menu opens.
 - **`800f3428` (Set to Default)** copies the defaults from **`80010dfc`** (`0x046c`, in SLUS_013.75).
 - **Cross on the left menu** is handled at `800f2150`: row == 5 (now 6) opens the "Proceed?" Set to Default prompt; any other row moves into the values column.
@@ -136,7 +136,9 @@ Tested on a fresh boot from the patched disc (28 Nov 2026):
 
 **Workflow note:** save states hold RAM, including `MAP.BIN`'s code. After rebuilding, either boot fresh, or load a state and run `node tools/build.js --ram`.
 
-## Adding a 6th row (Permadeath): what's known
+## Adding a 6th row (Permadeath): early plan
+
+*Historical: written before the row was built. The "Not yet checked" items below were all answered in the sections above (label list, box sizes, saved word and defaults); the row is done.*
 
 - The settings byte, choices, spacing and width all have spare slots.
 - The string pointer table doesn't. A code change is needed, for example making row 5 use the ON/OFF pointer.

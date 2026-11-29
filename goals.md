@@ -68,21 +68,21 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
   - First, shops stock key seals (Night, Halo, Shadow and others) as the story progresses. This keeps the main test passable.
   - Later, story battles drop those seals about a chapter before they reach the shops, as a reward.
 - **B. Stronger early coins:** starting coins get 2–3 casts per battle instead of about 1.
-- **C. Predictable engraving:** two-seal engraving gives its listed result every time. This applies only if the PS1 version has the random coin-type change; that's confirmed for Remix but still needs checking on PS1.
+- **C. Predictable engraving:** two-seal engraving gives its listed result every time. **Confirmed on PS1 (29 Nov 2026):** the random coin-type change exists there too, in two-seal engraving only.
 - **D. Explain coins in the game,** in three steps, each tried before the next:
   1. Show a coin's maximum MCP potential.
   2. Add a line of help text for each stat (MCP, CPC, RC, RNG, AOE, SR, POT) where it appears.
   3. Preview the engraving result before you commit.
 
 **Research (28 Nov 2026), details in [docs/notes/coins.md](docs/notes/coins.md):**
-- **Engraving on PS1 has a random-result path** (3–12.5% chance), but **testing on 29 Nov 2026 found it doesn't run for ordinary one-seal engraving** (Fire and Ice on Gruned: the roll function was never called). It runs only when a menu cursor is non-zero, possibly two-seal engraving, which hasn't been reached in testing yet. See coins.md.
+- **Engraving on PS1 has a random-result path** (3–12.5% chance), but **testing on 29 Nov 2026 found it doesn't run for ordinary one-seal engraving** (Fire and Ice on Gruned: the roll function was never called). **Update 29 Nov 2026:** it runs only in two-seal engraving (Engrave asks "1 seal / 2 seals"); confirmed with breakpoints and a forced lucky roll. See coins.md.
 - **The game already previews the result** before you confirm. 4D step 3 exists already.
-- **4D step 1 built (29 Nov 2026):** the MCP column shows "MCP/potential", e.g. `100/120`, in `patches/coin-potential.js`. Checked on the shop's Buy list and the engraving coin picker. It also appears in the world-map menu's coin screen and one other screen (same drawing code), which haven't been looked at yet.
+- **4D step 1 built (29 Nov 2026):** the MCP column shows "MCP/potential", e.g. `100/120`, in `patches/coin-potential.js`. Checked on the shop's Buy list and the engraving coin picker. It also appears in the world-map menu's coin screen (Organize → Coin; screenshot `coin-potential-party-menu.png`). One more SLUS caller of the same drawing code hasn't been looked at.
 - **Seal shop stock** is 6 tiers of item-ID lists in SHOP.BIN. Night, Halo, Light, Darkness and others are never sold, so 4A is a data change.
 - **MCP never grows from use, only from engraving**, up to a hidden potential that never changes.
-- **Correction (29 Nov 2026): Forbidden coins are out of reach in the story.** Both routes (a normal level-up, or a lucky random roll) need a coin whose hidden potential is at least 160, and potential never changes. The coin shop's best is 140, and its best elemental coins are 120. The LV65 save, which went through the whole story, has nothing above 140. So in the unmodified game Forbidden coins effectively come only from Tower of Vugtis drops, and the Tower is optional, so it doesn't count for our main test.
+- **Correction (29 Nov 2026), later superseded: Forbidden coins looked out of reach in the story.** Both routes (a normal level-up, or a lucky random roll) need a coin whose hidden potential is at least 160, and potential never changes. The coin shop's best is 140, and its best elemental coins are 120. The LV65 save, which went through the whole story, has nothing above 140. So in the unmodified game Forbidden coins effectively come only from Tower of Vugtis drops, and the Tower is optional, so it doesn't count for our main test.
   - **For 4C** this means turning the randomness off costs a story player nothing. To make Forbidden coins part of the story, we'd have to add coins with potential 160, for example in the top shop tier.
-  - Not checked: coins dropped in story battles or found in chests.
+  - **Superseded the same day:** story battles carry their own coins, and the Temple of Earth's hidden Gain has potential 160; the hack now makes it a finished Forbidden coin (Galema). Coins dropped by session kills are still not checked.
 - **For 4B:** a fresh shop coin has MCP 20–30 and CPC 20, so 1 cast. Every coin's stats are listed in the shop catalogue in SHOP.BIN (see coins.md).
 - **Shop tier = story progress (checked 29 Nov 2026):** one tier for all towns, counted from story flags 36–40, which the world-map script sets at chapter 2, start of chapter 3, middle of chapter 3, chapter 4 and chapter 6. Each seal list holds 32; free slots per tier are 26, 25, 19, 18, 12, 6 (coins.md).
 - **Still open:** what the engraving "mode" means.
@@ -101,7 +101,7 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
   - "Unbound" (hints at losing permadeath and rigid grinding)
   - "Reforged" (edges and grind have been smoothed out)
 - The Remix title screen is the inspiration, but the artwork will be our own.
-- Who draws it is still to be decided. **Extracted 29 Nov 2026** (docs/notes/title-screen.md): the logo is painted into one still 320×240 background in `TITLE.D` (two 160×240 8-bit TIMs, 256 colours per half). PNGs are in `out/title/` (not committed). The free band under the Japanese tagline is only ~16 px, so the subtitle could replace the tagline instead.
+- **Extracted 29 Nov 2026** (docs/notes/title-screen.md): the logo is painted into one still 320×240 background in `TITLE.D` (two 160×240 8-bit TIMs, 256 colours per half). PNGs are in `out/title/` (not committed). The free band under the Japanese tagline is only ~16 px, so the subtitle replaced the tagline (drawn by `tools/title/make_reforged.py`).
 
 ### 6. Easier to buy things
 - **Added 29 Nov 2026.** Coins and seals cost a lot compared with what battles pay. The preferred fix is **more money at the end of each battle**, rather than lower prices.
@@ -119,7 +119,7 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
 - Only as patches against the Redump-verified US disc (SLUS-01375), never as a disc image:
   - xdelta for release
   - PPF for soft-patching in emulators
-  - a PSP/Vita EBOOT build
+  - a PSP/Vita EBOOT for the user's own personal build only (it contains the whole game, so it's never shared)
 - It's built one small step at a time: build a piece, play it, adjust, then the next.
 
 ## Next (updated end of 29 Nov 2026)
