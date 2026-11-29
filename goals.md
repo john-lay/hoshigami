@@ -85,6 +85,10 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
   - Not checked: coins dropped in story battles or found in chests.
 - **For 4B:** a fresh shop coin has MCP 20–30 and CPC 20, so 1 cast. Every coin's stats are listed in the shop catalogue in SHOP.BIN (see coins.md).
 - **Still open:** what decides the shop tier; what the engraving "mode" means.
+- **From the strategy guides (29 Nov 2026), details in coins.md:**
+  - Engraving offers **one seal or two**. The random result is most likely two-seal only.
+  - **Seals come mostly from the Towers.** A story-only player gets about 20 in the whole game, mostly one of each, hidden on battle maps. Shops never sell crests, weapon seals, level-7 "power" seals, emblems, Halo or Night, and those drive the best recipes and level-ups. **This makes 4A matter more.**
+  - **Possible story route to a Forbidden coin:** a reader reported levelling the hidden Gain coin from the Temple of Earth (chapter 5). It works only if that coin's hidden potential is 160 or more. Not yet checked.
 
 ### 5. Title screen with a subtitle
 - Add a subtitle under the HOSHIGAMI logo. The candidates are **"Redux"**, **"Easy Type"** and **"Plus"**.

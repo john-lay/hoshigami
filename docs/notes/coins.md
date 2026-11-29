@@ -193,3 +193,37 @@ A battle pays a few thousand money (about 500 per kill, see [money.md](money.md)
   - An 18 px shift leaves a small gap on each side for a 7-letter name plus a 3-digit MCP. 24 px ran into the name.
   - A 3-digit CPC would leave only 2 px before it.
 - **Not yet looked at:** the world-map menu's coin screen and the SLUS callers' screens; a fresh boot through the PPF.
+
+## From the strategy guides (29 Nov 2026)
+
+Sources: `docs/sources/gamefaqs/ps1-coin-seal-faq-glaziusfalconar.txt` (the coin FAQ) and `ps1-walkthrough-boko.txt` (the walkthrough).
+
+### One seal or two
+- The coin shop's Engrave option asks whether to engrave **one seal or two** at a time (walkthrough). That fits the code: the random roll only runs when a menu cursor is non-zero (see "When does the roll run?"). **So the random result is most likely a two-seal-only thing**, which matches what's documented for Remix. Not yet tested: how to pick "2 seals" in the menu wasn't found in the 29 Nov test, which used the `engrave1` state, already past that choice.
+- Two-seal combinations are where the power is. Some do far more than either seal alone (coin FAQ section 5):
+  - **Level up for cheap:** the level-1 seals of the two elements that "assist the strong" and "assist the weak" element (e.g. two plain level-1 seals) level a coin up, as do two level-2s, two level-3s or two level-4s of that pair, provided the coin meets the stat thresholds.
+  - **Big stat boosts:** two level-7 ("Power") seals of the coin's own element: MCP +10, CPC −2, RC −2, AOE +1 step, POT +4 (walkthrough). One level-1 seal of the coin's element plus a level-7 of the same: MCP +10, AOE up.
+  - **Change the coin's type on purpose:** assist emblem + assist power → the assisting element's coin at the same level, etc.
+  - **Halo** (single) = level up; same emblem + Halo = forced level up; **Shadow** = back to level 1.
+
+### Seal levels (walkthrough's numbering), e.g. for Ice/Zeneth
+| Level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Kind | basic | colour | level 4 (FAQ) | crest | weapon | level 3 (FAQ) | power | emblem |
+| Ice | Ice | Blue | Glacier | Zeneth Crest | Spear | Frost | Tundra | Zeneth Emblem |
+
+- **Shops sell levels 1, 2, 3 and 6 only** (the six tiers in "Seal shop stock" above; level 6 from chapter 3, per the walkthrough), plus Shadow and White. **Never sold:** crests, weapon seals, power seals (level 7), emblems, and the Light/Dark family except Shadow/White. The strongest recipes need level-7 seals.
+
+### Where seals come from without the Towers
+- **Mostly the Towers:** "Most of the seals you'll find in the various towers, and rarely elsewhere" (coin FAQ); the Tower of Trial "gives a rare seal you normally couldn't buy at shops" (walkthrough). The Towers are optional, so a story-only player gets very few.
+- **Story battle pickups** (mostly hidden on the map), about 20 in the whole game, usually one of each:
+  - Ch. 1: Tempest, Blue, Ema Crest, Entity
+  - Ch. 2: Sonova Emblem, Green, White, Tundra
+  - Ch. 3: Spirit, Zeneth Emblem, Blue, Spear, Glacier
+  - Ch. 4: Sword, Amu Emblem, Gote Emblem
+  - Ch. 5: Mirage, Tys Emblem, Ema Emblem, Spirit, Chaos, Black, White
+- That's strong support for goal 4A: without the Towers, the key seals (level 7, emblems, Halo, Night) are one-offs or absent.
+
+### Level-up thresholds (walkthrough) vs the code
+- The walkthrough's thresholds match the table at `8008af7c` (AOE 5 / 13 = codes 1 / 2), except it says POT 40 for level 1 → 2 where the code says 30.
+- **Forbidden coin report:** a reader told the walkthrough author they levelled a **Gain coin found at the Temple of Earth (chapter 5, hidden)** to Forbidden with MCP 160, CPC 60, RC 60, RNG 8, AOE 25, POT 150. Untested by the author. By the code this only works if that Gain coin's hidden potential is at least 160. **Worth checking:** how story pickup coins get their potential. They don't go through the shop's `80057990` (potential = starting MCP) or the debug-looking MAP.BIN routine at `800e0700`–`800e0b60` (which gives potential 255). The LV65 save has no Gain coin, but does have a level-4 Ice coin with potential 140, which no shop sells, so pickups can at least beat the shop.
