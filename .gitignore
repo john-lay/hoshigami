@@ -15,3 +15,6 @@ tools/duckstation/
 *.iso
 out/
 states/
+
+# PSXPackager (downloaded EBOOT builder)
+tools/psxpackager/

@@ -39,7 +39,8 @@ const DS_DIR = path.join(ROOT, "tools", "duckstation");
 const EXE = path.join(DS_DIR, "duckstation-qt-x64-ReleaseLTCG.exe");
 const INI = path.join(DS_DIR, "settings.ini");
 const LOG = path.join(DS_DIR, "duckstation.log");
-const CUE = path.join(ROOT, "game", "Hoshigami - Ruining Blue Earth", "Hoshigami - Ruining Blue Earth.cue");
+// DS_CUE overrides the disc, e.g. the release image from tools/make-disc.js.
+const CUE = process.env.DS_CUE || path.join(ROOT, "game", "Hoshigami - Ruining Blue Earth", "Hoshigami - Ruining Blue Earth.cue");
 const SHOTS = path.join(ROOT, "out", "shots");
 const PROC = "duckstation-qt-x64-ReleaseLTCG";
 const STATES = path.join(ROOT, "states");

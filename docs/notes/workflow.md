@@ -55,3 +55,9 @@ node tools/ds.js card <file.gme|.mcd>                   # memory card in slot 1,
 
 - A PPF doesn't update the sectors' EDC/ECC. A release needs them regenerated: an xdelta against the Redump Track 1, plus a pop-fe EBOOT for PSP/Vita.
 - Ship only patches, never game data.
+
+## Release disc image (29 Nov 2026)
+
+- `node tools/make-disc.js` writes `out/release/Hoshigami Reforged.cue` + 5 tracks: every patch baked into Track 1, with each touched sector's EDC/ECC recomputed (35 sectors). It self-tests the EDC/ECC code against untouched original sectors first.
+- Checked: all 232,993 Mode 2 data sectors have a valid EDC (3,207 Form 2 sectors carry none). Boots in DuckStation without the PPF (`DS_CUE=<cue> node tools/ds.js start`): REFORGED title, Permadeath row, Navigation OFF.
+- This image is the input for the PSP EBOOT and for an xdelta release patch.
