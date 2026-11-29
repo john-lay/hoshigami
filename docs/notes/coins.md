@@ -157,9 +157,46 @@ A battle pays a few thousand money (about 500 per kill, see [money.md](money.md)
   - **Highest potential per tier:** 60, 80, 80, 120, 120, 140. Elemental coins stop at **120**; the 140 is a non-elemental coin.
   - **Fresh coins are weak:** a tier 0 coin has MCP 20–30 and CPC 20, so 1 cast. That's the starting point for 4B.
 - **The LV65 save agrees:** 38 coins, highest potential 140, none ≥ 160.
-- **Not checked:** coins dropped in story battles (a session kill on a mage can drop a coin) and coins from chests or events. One of those could carry potential ≥ 160, but the LV65 save, which went through the whole story, has none.
+- **Story battle item coins:** see "Coins from story battles" below. Only the Temple of Earth Gain coin (in two of its three stage versions) reaches potential 160. Coins dropped by session kills are not checked yet.
 - **Tower of Vugtis drops** (from the walkthrough): Galema on floors 16–20, Greamu on floors 81–85. The Tower is optional, so this doesn't count for our main test.
-- **Conclusion:** in the unmodified game, Forbidden coins are effectively Tower-only. Turning the random result off (`800e988c` → `sw zero, 256(s4)`) costs a story player nothing, because the lucky shortcut needed a potential of 160 too. To make Forbidden coins part of the story, we'd have to raise potentials, for example by selling some top-tier coins with potential 160.
+- **Conclusion (updated 29 Nov 2026):** in the unmodified game, the story offers exactly one coin that can become Forbidden: the hidden Gain coin in the Temple of Earth (chapter 6, potential 160), and only if the story loads one of the two stage versions that contain it. Everything else is Tower-only. Turning the random result off (`800e988c` → `sw zero, 256(s4)`) costs a story player almost nothing: the lucky shortcut needs MCP 160 too, which only that Gain coin can reach. To make Forbidden coins part of the story, we'd have to raise potentials, for example by selling some top-tier coins with potential 160.
+
+## Coins from story battles (checked 29 Nov 2026)
+
+**Every battle carries its coins as ready-made 12-byte records, potential included.** Nothing is rolled or built from the element and level.
+
+- **Where:** `STG.DAT` (187 MB), the battle stages. One file per stage, each 0x80000 bytes (512 KB) apart, 357 in all, Tower floors included.
+  - Each file starts with a word `0x430000NN` (NN = number of sections), then NN offsets from the file start.
+  - Section 0 is the **battle header**, which the battle reaches through the pointer at **`80094e78`**. Halfwords **+0x18, +0x1A** are visible items and **+0x1C, +0x1E** hidden items, with the hidden items' squares at +0x20 / +0x28 (x, y words). −1 means no item.
+  - The **last section is the coin table**: the 12-byte coin records of everything in the battle, enemies' equipped coins included.
+  - **Item IDs from 1000 up are coins:** 1000 + index into that table. Below 1000 they index the item master table (e.g. 0xC2 Healing Fruit, 0xC6 Eyedrop).
+- **At battle start** GAME.BIN `8010f7bc(…, coin table)` (called from `800dc7c8`) copies each coin item's record into a holding array at **`80099210`** (= `800988d0` + 0x940, 72 × 12 bytes) and rewrites the item ID to 1000 + holding slot.
+- **Picking up a hidden item:** GAME.BIN `8010a148` checks the unit's square against the two hidden squares (`8004cf5c`), puts the ID in the found list at `80094de0` and sets the map slot to −1. The battle-end screen (`8010d040`) lists IDs ≥ 1000 as coins from `80099210`.
+- **Tested** (state `seitan_turn1`, Seitan Hills): the hidden item is ID 1002, and holding slot 2 is `01 01 00 28 14 14 14 36 06 00 64 14`, a Grulla with **potential 40**, MCP 20. The same record is in STG.DAT file 0.
+- **Item coins the story hands out** (STG.DAT, matched to the walkthrough's item lists):
+
+  | Battle | File | Coin | Level | Potential | MCP |
+  |---|---|---|---|---|---|
+  | Seitan Hills (hidden) | 0 | Grulla | 1 | 40 | 20 |
+  | Tower of Wind | 1 | Cure | 1 | 60 | 40 |
+  | Aus | 6 | Cure Re | 2 | 80 | 80 |
+  | Aus (hidden) | 6 | Zepherd | 2 | 80 | 40 |
+  | Queld (hidden) | 11 | Blista | 2 | 80 | 60 |
+  | Temple of Water | 21 | Blista | 2 | 120 | 100 |
+  | Kamdell Desert | 23 | Re Tein (element 8) | 3 | 100 | 80 |
+  | Sonti Plateau | 27 | Cure Zu | 3 | 120 | 100 |
+  | Marfa | 28 | Re Lake (element 7) | 3 | 100 | 80 |
+  | Fort Sappharl (hidden) | 44 | Gaiz | 2 | 100 | 80 |
+  | Outside Temple of Fire | 46 | Gruned | 3 | 120 | 100 |
+  | **Inside Temple of Earth (hidden)** | 33 | **none: index 14 is past the end of the table (14 records)** | | | |
+  | **Inside Temple of Earth (hidden)** | 293, 315 | **Gain** | 4 | **160** | 100 |
+
+  Other coin items not in the walkthrough's lists: files 26 / 51 / 286 (element 6, level 5, potential 100) and 35 / 296 (element 6, level 4, potential 120).
+- **So the Gain coin report is right, for files 293 and 315:** its potential is exactly 160, the minimum for Forbidden. Its stats are `01 02 03 a0 64 64 50 50 06 01 64 82`: MCP 100, CPC 80, RC 80, RNG 6, AOE 1, POT 130. Getting there needs MCP +60, CPC and RC down to 60, RNG 8, AOE 2 and POT 160, all by engraving, so it takes many seals.
+- **Open: which of the three Temple of Earth files the story loads.** Files 270–297 look like a second copy of stages 25–52 (identical coin tables), probably for a story route (the walkthrough's "Alternate Routes" section has forks from chapter 4). In file 33 the hidden coin points past the table, so that version would give an empty coin.
+- **The walkthrough puts the Temple of Earth in chapter 6** (its chapter index), not chapter 5.
+- **Element numbers** (from the name table at `8009468c`): 0 Force (Bonga…), 1 Fire (Grulla…), 2 Earth (Gaiga, Gaiz, Galfo, Gain, Galema), 3 Blisu…, 4 Laira…, 5 Zel…, 6 Cure family.
+- **What it means for the hack:** story coins are data we can change in STG.DAT, per battle. We could raise pickup potentials, or put a potential-160 coin in an earlier battle, without touching code.
 
 ## Seal shop stock (goal 4A)
 
@@ -226,4 +263,4 @@ Sources: `docs/sources/gamefaqs/ps1-coin-seal-faq-glaziusfalconar.txt` (the coin
 
 ### Level-up thresholds (walkthrough) vs the code
 - The walkthrough's thresholds match the table at `8008af7c` (AOE 5 / 13 = codes 1 / 2), except it says POT 40 for level 1 → 2 where the code says 30.
-- **Forbidden coin report:** a reader told the walkthrough author they levelled a **Gain coin found at the Temple of Earth (hidden; the reader says chapter 6, the walkthrough lists it in chapter 5)** to Forbidden with MCP 160, CPC 60, RC 60, RNG 8, AOE 25, POT 150. Untested by the author. By the code this only works if that Gain coin's hidden potential is at least 160. **Worth checking:** how story pickup coins get their potential. They don't go through the shop's `80057990` (potential = starting MCP) or the debug-looking MAP.BIN routine at `800e0700`–`800e0b60` (which gives potential 255). The LV65 save has no Gain coin, but does have a level-4 Ice coin with potential 140, which no shop sells, so pickups can at least beat the shop.
+- **Forbidden coin report:** a reader told the walkthrough author they levelled a **Gain coin found at the Temple of Earth (hidden, chapter 6)** to Forbidden with MCP 160, CPC 60, RC 60, RNG 8, AOE 25, POT 150. Untested by the author. **Checked 29 Nov 2026:** that Gain coin has potential exactly 160 in two of the three stage versions, so the report holds. See "Coins from story battles".

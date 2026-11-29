@@ -94,6 +94,7 @@ The purge loop is rewritten in place, in the same 32 instructions:
 | `sandydead` | Sandy just died (original code) |
 | `sandywin` | the same, with the enemies marked dead: End turn → victory |
 | `pd_off_after` | world map after the OFF test (patched RAM) |
+| `seitan_wm` / `seitan_deploy` / `seitan_turn1` | Seitan Hills (first story battle): world map cursor on it; deployment; Fazz's first turn |
 
 ## Story events and deaths (goal 1's open check, 28 Nov 2026)
 
