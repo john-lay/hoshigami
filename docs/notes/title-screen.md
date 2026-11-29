@@ -33,3 +33,13 @@ Found 29 Nov 2026 (state `title`).
 - `bg-left.png`, `bg-right.png`, `menu-text-sheet.png`, `cursor-box.png`.
 
 The converters are `tools/tim2png.js <file> <offset hex> <out.png> [palette]` and `tools/title-bg.js <out.png> [scale]`. A PNG → TIM converter (with 256-colour reduction per half) is still to be written when the new art exists.
+
+## Built: "REFORGED" in place of the Japanese tagline (29 Nov 2026)
+
+- **`tools/title/make_reforged.py`** paints the new background:
+  - It masks the tagline (pixels clearly darker than their surroundings in x 86–256, y 145–163, never the red "RUINING BLUE EARTH") and fills it in with OpenCV inpainting.
+  - It draws "REFORGED" in Trajan Pro Bold (cap height 12 px, centred on x 162, top at y 148): a steel gradient (light top, darker bottom) with a dark slate outline, like the logo. It's drawn at 8× and scaled down for smooth edges.
+  - Change `CX, TOP, CAP`, `TRACK` or the colours there to adjust it; the text is the first argument.
+- **`tools/title/make_tim.py out/title/reforged-320x240.png`** writes it back: unchanged pixels keep their palette index (the rest of the picture is bit-exact); changed pixels get new colours in the 32 / 38 unused palette entries of each half. It writes `patches/data/title-subtitle.json` (58 byte runs, 3,178 bytes), which **`patches/title-subtitle.js`** applies.
+- **Tested** by booting the patched disc from scratch: the title shows REFORGED under the logo, and the menu and copyright lines are untouched. State `title_reforged`; screenshot `screenshots/title-reforged.png`.
+- To redo it: `node tools/title-bg.js out/title/title-bg-320x240.png`, then the two Python scripts, then `node tools/build.js`.

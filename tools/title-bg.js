@@ -1,7 +1,8 @@
-// Compose TITLE.D's two 160x240 8bpp TIMs (0x9e8 left, 0xa208 right) into one 320x240 PNG; optional scale.
+// Compose TITLE.D's two 160x240 8bpp TIMs (0x9e8 left, 0xa208 right) into one 320x240 PNG.
+// usage: node tools/title-bg.js <out.png> [scale] [TITLE.D path]
 const fs = require("fs"), zlib = require("zlib");
-const [out, scaleArg] = process.argv.slice(2); const SC = +(scaleArg || 1);
-const b = fs.readFileSync("d:/Repo/hoshigami/out/disc/TITLE.D");
+const [out, scaleArg, srcArg] = process.argv.slice(2); const SC = +(scaleArg || 1);
+const b = fs.readFileSync(srcArg || "d:/Repo/hoshigami/out/disc/TITLE.D");
 const c15 = (v) => { const r = (v & 31) << 3, g = ((v >> 5) & 31) << 3, bl = ((v >> 10) & 31) << 3; return [r | r >> 5, g | g >> 5, bl | bl >> 5, 255]; };
 function tim(o) { let p = o + 8; const len = b.readUInt32LE(p); const clut = []; for (let i = 0; i < 256; i++) clut.push(c15(b.readUInt16LE(p + 12 + 2 * i))); p += len;
   const w16 = b.readUInt16LE(p + 8), h = b.readUInt16LE(p + 10); return { w: w16 * 2, h, at: (x, y) => clut[b[p + 12 + y * w16 * 2 + x]] }; }

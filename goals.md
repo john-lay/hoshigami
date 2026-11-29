@@ -93,6 +93,7 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
   - **Story coins are data:** each battle in STG.DAT carries its coins as full 12-byte records, so we can change any story coin's potential per battle without code changes (coins.md, "Coins from story battles").
 
 ### 5. Title screen with a subtitle
+- **Built 29 Nov 2026:** "REFORGED" replaces the Japanese tagline under the logo (`patches/title-subtitle.js`, tested from a fresh boot). See docs/notes/title-screen.md.
 - Add a subtitle under the HOSHIGAMI logo. The candidates are 
   - "Redux"
   - "Easy Type"
@@ -135,7 +136,6 @@ Play a stretch of the story with no optional battles. Boot the .cue in DuckStati
 - **6:** the money multiplier. ×2 to start, like EXP.
 - **4A:** decided 29 Nov 2026: option 2, staggered (Ell/Tys Emblem from chapter 3, the eight boost seals from mid-chapter 3, Halo from chapter 4). Built; prices 6,000–10,000 to be tuned after play.
 - **4B:** how many casts per battle a starting coin should give (the goal says 2–3).
-- **5:** the subtitle wording ("Redux", "Easy Type", "Plus") and who draws it.
 - **After play-testing:** should the enemy average use the whole roster (as now) or only the top N characters?
 
 ### 3. Open research

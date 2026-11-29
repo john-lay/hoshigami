@@ -4,6 +4,7 @@ Taken in DuckStation with the hack applied. Each is the game picture only (800×
 
 | File | What it shows |
 |---|---|
+| `title-reforged.png` | **Title screen (goal 5).** The subtitle **REFORGED** under the HOSHIGAMI logo, in place of the original Japanese tagline. |
 | `coin-potential-shop.png` | **Coin potential shown (goal 4D).** In the coin shop, MCP reads `100/120`: current MCP / the coin's potential (the ceiling MCP can grow to). The original game never shows the potential. |
 | `coin-potential-engrave.png` | The same on the engraving screen, where you pick a coin to improve. |
 | `coin-potential-party-menu.png` | The same in the party menu on the world map (Organize → Coin). |
