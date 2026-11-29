@@ -141,5 +141,4 @@ Play a stretch of the story with no optional battles. Boot the .cue in DuckStati
   - `ICON0.PNG`, 144×80: the icon in the game list;
   - `PIC1.PNG`, 480×272: the full-screen background when the game is selected;
   - `PIC0.PNG`, 310×180: an optional overlay drawn on top of the background.
-  - It must be our own artwork, like the title subtitle (goal 5); the two could share a design.
-  - The EBOOT contains the game itself, so we can't ship it. We ship the images plus a script or instructions (e.g. pop-fe) so players build it from their own disc.
+  - **It's for the user's own personal build only, never shared**, so any artwork can be used (box art included).
