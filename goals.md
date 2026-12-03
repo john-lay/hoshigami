@@ -12,6 +12,7 @@ Agreed 28 Nov 2026. Supporting research: [hoshigami-pain-points.md](hoshigami-pa
 | 4. Coins A–D | **All built and tested (29 Nov 2026).** 4A: rare seals sold from chapter 3, staggered, with a new shopkeeper line, and seven of them awarded by chapter 2–3 story battles first. 4B: shop coins start with 2 casts. 4C: two-seal engraving is never random. 4D: MCP shows as "93/120" (MCP / potential), and the tutorial's Coin's Statistics pages explain potential, casts, engraving and level-ups. Plus a finished Forbidden coin (Galema) as the Temple of Earth hidden item | User to play and judge |
 | 5. Title subtitle | Built 29 Nov 2026: "REFORGED" replaces the Japanese tagline (tested from a fresh boot); user approved the look | — |
 | 6. Easier to buy things | Built 29 Nov 2026: battle money ×2 (tested) | User to play and judge |
+| 7. Shorter battles | **Added 3 Dec 2026** after the first play-test. Step 7a built and tested: party attacks do ×1.5 damage (preview shows it) | User to play; then 7b: fewer enemies per stage |
 
 Details are under each goal below. How things work is in [docs/notes/](docs/notes/).
 
@@ -107,6 +108,13 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
 - **Added 29 Nov 2026.** Coins and seals cost a lot compared with what battles pay. The preferred fix is **more money at the end of each battle**, rather than lower prices.
 - **Research (29 Nov 2026), details in [docs/notes/money.md](docs/notes/money.md):** each kill adds about 500 to the battle's pot (1000 for some units), and the pot is scaled once when the battle ends. Changing one instruction there gives ×2 (or ×4). The multiplier is a **setting in the patch build**, like the EXP one, so it can be tuned after playing.
 - It also applies to Tower battles. That's fine, since we don't count on the Tower.
+
+### 7. Shorter battles
+- **Added 3 Dec 2026, from the first play-test** (Seitan Hills and the next battle): battles took ages. There are too many enemies per stage, and each party member doesn't do enough damage.
+- One step at a time:
+  - **7a. Party members hit harder (built and tested 3 Dec 2026):** attacks and counter-attacks by the player side do ×1.5 damage; the Attack / Cancel preview shows the boosted number. Enemy damage is unchanged. Setting `DAMAGE_SHIFT` in `patches/player-damage.js` (×2 / ×1.5 / ×1.25). Notes: [docs/notes/damage.md](docs/notes/damage.md).
+  - **7b. Fewer enemies per stage (next):** each battle's enemy roster is in its STG.DAT stage file; drop some ordinary enemies, never commanders or story units.
+  - Maybe later: CF (coin spell) damage, which is a separate code path; ending a turn takes about 6 confirmations (End → Defend → Yes → RAP bar → Proceed → facing).
 
 ## Not goals for now
 
