@@ -31,3 +31,4 @@ These only show during a real story battle, so they're described rather than pic
 - **Fairer enemies:** enemies scale to the party's average level, and none is more than 2 levels above it.
 - **Permadeath switch:** with Permadeath OFF, a fallen character comes back after the battle.
 - **Fewer confirmations:** no Move / Cancel or Use Item / Cancel box.
+- **Shorter battles:** story battles have about a third fewer enemies (16 → 11), never fewer leaders or named characters.
