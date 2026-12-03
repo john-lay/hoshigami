@@ -114,6 +114,7 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
 - One step at a time:
   - **7a. Party members hit harder (built and tested 3 Dec 2026):** attacks and counter-attacks by the player side do ×1.5 damage; the Attack / Cancel preview shows the boosted number. Enemy damage is unchanged. Setting `DAMAGE_SHIFT` in `patches/player-damage.js` (×2 / ×1.5 / ×1.25). Notes: [docs/notes/damage.md](docs/notes/damage.md).
   - **7b. Fewer enemies per stage (built 3 Dec 2026):** each story battle keeps about 2/3 of its enemies (16 → 11, 10 → 7), cutting plain soldiers from the end of the list, never leaders or named characters. 1,116 → 796 enemies in 78 battles. Tested in Seitan Hills (10 → 7: plays, wins, story continues). Settings `KEEP`, `MIN_KEEP` in `tools/gen-enemy-count.js`. Notes: [docs/notes/enemies.md](docs/notes/enemies.md). Fewer kills also means less money and EXP per battle.
+  - **7c. Turn order shows sides (built 3 Dec 2026, user request):** enemy portraits in the turn order bar are tinted red (`patches/turn-bar-sides.js`, notes in battle-menus.md).
   - Maybe later: CF (coin spell) damage, which is a separate code path; ending a turn takes about 6 confirmations (End → Defend → Yes → RAP bar → Proceed → facing).
 
 ## Not goals for now

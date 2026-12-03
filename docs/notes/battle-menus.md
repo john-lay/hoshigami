@@ -108,3 +108,11 @@
   - With RAP used set to 100, the menu opened on End. End → Defend → facing ended the turn; the gauge step was skipped.
   - Sandy's turn then opened on Move.
 - **Limit:** the check is "≥ 100", the same as the game's own. If a character has, say, 95 used and nothing costs 5 or less, the menu still opens on Move.
+
+## Turn order bar (3 Dec 2026)
+
+- The order is a list of roster pointers at **`80116428`** (8 entries, next to act first).
+- The bar's 8 icon entries are at **`80116348`**, 28 bytes each: +0/+4 sprite and animation data, +8 state, +12 roster slot, +20/+22 x, y (icons 26 px apart). GAME.BIN `800e8xxx` updates them; `800eaba8(entry)` steps the animation and calls SLUS **`8002734c`**, which builds the portrait primitive. The bar is its only caller.
+- `8002734c` takes the colour from the unit's map object (`*(roster+0)`, bytes +88/+89/+90, normally 80 80 80) and the roster record back from the object at +40.
+- **`patches/turn-bar-sides.js`:** for units without the player flag (0x10), green and blue are shifted right by `TINT_SHIFT` (1), so enemy portraits are red; allies are unchanged. The map sprites keep their own colour. Same 17 words (`80027464`–`800274a4`); blue now copies green (they're equal in normal play).
+- Tested in Seitan Hills (Fazz + 7 enemies) and the LV65 Tower floor (Fazz, Sandy + 3 enemies). Screenshots `turn-bar-sides.png`, `turn-bar-sides-tower.png`.
