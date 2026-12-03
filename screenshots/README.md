@@ -20,7 +20,7 @@ Taken in DuckStation with the hack applied. Each is the game picture only (800×
 | `coin-potential-party-menu.png` | The same in the party menu on the world map (Organize → Coin). |
 | `rare-seals-shop.png` | **Rare seals for sale (goal 4A).** The chapter 6 seal list now includes Halo, the Light/Dark boost seals (Life, Night, Tys Crest, Domination, Death…) and the Ell/Tys Emblems, which the original shops never sold. They appear in stages from chapter 3. |
 | `player-damage-preview.png` | **Stronger party attacks (goal 7).** Party members' attacks and counter-attacks do ×1.5 damage, and the Attack / Cancel preview shows the boosted number: Fazz's hit on Sandy reads **2184** (1456 in the original). Enemies' damage is unchanged. |
-| `turn-bar-sides.png` | **Who's who in the turn order (goal 7).** The turn order bar at the top tints enemy portraits red; party members look as before. Seitan Hills: Fazz, then seven enemies. |
+| `turn-bar-sides.png` | **Who's who in the turn order (goal 7).** A thin line under each portrait in the turn order bar: blue for your party, red for enemies. Seitan Hills: Fazz, then seven enemies. |
 | `turn-bar-sides-tower.png` | The same with two party members (Fazz, Sandy) ahead of three enemies. |
 | `settings-permadeath-navigation-off.png` | **Settings (goals 1 and 2).** The new **Permadeath** row (OFF by default: fallen characters come back after the battle), and **Navigation** OFF by default (fewer confirmation prompts in battle). |
 
