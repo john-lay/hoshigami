@@ -131,31 +131,36 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
   - a PSP/Vita EBOOT for the user's own personal build only (it contains the whole game, so it's never shared)
 - It's built one small step at a time: build a piece, play it, adjust, then the next.
 
-## Next (updated end of 29 Nov 2026)
+## Next (updated end of 3 Dec 2026)
 
-**All six goals are built** (21 patch sets). The full build is in `out/release/Hoshigami Reforged.cue` (all patches baked in, EDC/ECC correct; no PPF needed) and the PSP EBOOT at `out/pbp/PSP/GAME/HOSHIGAMI/EBOOT.PBP`. Rebuild both with `sh tools/make-eboot.sh`.
+**Goals 1–6 built; goal 7 (shorter battles) built after the first play-test:** 7a party attacks ×1.5, 7b story battles keep about 2/3 of their enemies, 7c a blue/red line under each turn-order portrait. The full build is in `out/release/Hoshigami Reforged.cue` and the EBOOT at `out/pbp/PSP/GAME/HOSHIGAMI/EBOOT.PBP` (rebuilt 3 Dec 2026, 22:04; copy the `PSP` folder to the Vita). Rebuild with `node tools/make-disc.js` then `sh tools/make-eboot.sh`.
 
 ### 1. Play-test (you)
-Start a **new game** (save states hold old code) and play chapter 1 into chapter 2 with no optional battles. Watch for:
-- **Battles:** do they feel fair with enemies scaled to the party average? (Never seen in a real story battle.)
-- **Levelling:** decent pace for everyone? Levers: `CATCHUP` in exp-awards.js, `EXP_MIN` in exp-table.js.
-- **Money and prices:** ×2 battle money vs coin/seal prices (seals 6,000–10,000, `patches/seal-prices.js`).
-- **Coins:** 2 casts per new shop coin; first seal rewards in chapter 2 (Clair Mountains, Savah Canal, Fort Yugo, Queld).
-- **Confirmations:** do you miss the Move / Use Item boxes?
-- **EBOOT:** confirmed working on the PS Vita (Adrenaline) on 29 Nov 2026; a real PSP is untested.
+The first play-test (3 Dec 2026, Seitan Hills and the next battle) found battles too long, which led to goal 7. Next: a **new game** (save states hold old code), chapter 1 into chapter 2, no optional battles. Watch for:
+- **Battle length and difficulty** with ×1.5 damage and fewer enemies. Levers: `DAMAGE_SHIFT` in player-damage.js (×2 / ×1.5 / ×1.25), `KEEP` / `MIN_KEEP` in tools/gen-enemy-count.js (rerun it, then rebuild).
+- **Anything odd in a story scene** (a missing soldier a script expects). Only Seitan Hills was tested; if a battle breaks, note which one and its soldiers can be restored.
+- **The Tower of Wind** (second battle, 15 → 10 enemies) hasn't been seen with the cut.
+- **Turn-order lines:** readable on every background?
+- **Levelling and money** with fewer kills: levers `CATCHUP` (exp-awards.js), `EXP_MIN` (exp-table.js), `MONEY_SHIFT` (battle-money.js).
+- Also still open from before: 2 casts per new shop coin, first seal rewards in chapter 2, whether the Move / Use Item boxes are missed.
 
-### 2. Decisions after play-testing
+### 2. Possible next steps for shorter battles
+- Ending a turn without acting takes about 6 screens (End → Defend → Yes → RAP bar → Proceed → facing); could be cut down.
+- CF (coin spell) damage isn't boosted (separate code path).
+- A few battles keep more enemies because their leader is last in the list (files 7, 19, 23, 25, 29/290, 284).
+
+### 3. Decisions after play-testing
 - Level-ups still reset a coin to 1 cast (base MCP = CPC); halving the base CPC would fix it.
 - Enemy average: whole roster (as now) or only the top N characters.
 - Tuning: money multiplier, seal prices, EXP catch-up.
 
-### 3. Open research (optional)
+### 4. Open research (optional)
 - What the engraving "mode" (shop struct +240) means.
 - Which Temple of Earth stage file the story loads (all three are patched anyway). Coins dropped by session kills.
 - Whether DEV uses the same level-difference table as EXP; per-battle enemy level caps.
 - Which Leia scene plays with Permadeath OFF.
 
-### 4. Not yet built
+### 5. Not yet built
 - **Release:** an xdelta patch against the Redump Track 1 (from `out/release/`), plus a readme / project page (screenshots and captions in `screenshots/`, text-only features listed at the end of its README).
 - **PSP EBOOT (built 29 Nov 2026, `sh tools/make-eboot.sh`):** a good cover image for the PSP's game menu. A PSP EBOOT can carry:
   - `ICON0.PNG`, 144×80: the icon in the game list;
