@@ -148,3 +148,30 @@ Tested on a fresh boot from the patched disc (28 Nov 2026):
   - the panel sizes
   - the memory card save
   - where the settings get their default values
+
+## Parked idea: more of the hack as in-game settings (discussed 5 Dec 2026)
+
+The user asked whether more changes could become Settings options. **Decision: keep things as they are for now and come back to it later.**
+
+**Why space is the problem (recap):** version 1 of the Permadeath row put its code at `800fd000`, in a zero area of `MAP.BIN`. A new game was fine, but after loading the LV65 save the world map used that area as a load buffer and Settings hung on exit. Version 2 fits everything inside three rewritten Settings functions (`800f3428`, `800f34a0`, `800f37f4`). Only about **6 spare instructions** are left (3 NOPs after the pack/unpack tail, 3 after the value table). Each extra row needs roughly 15–25 instructions plus a 12-byte label:
+- a label pointer in the list (the list would grow and move);
+- a value-table entry, the choices/spacing/width bytes (spare slots exist for up to 8 rows);
+- the row limits in the draw loop and the input handler, plus the left menu's row count;
+- taller boxes (heights 109/123 now, +15 per row);
+- a highlight sprite slot (only 5; row 5 already borrows Vibration's, +0x3c is taken);
+- pack/unpack code for its bit in `80097540` (bits 0, 1, 11, 13 are used elsewhere; 14 is Permadeath; 12 and 15+ not yet checked).
+
+**Which changes could be switches:**
+
+| Change | As a setting? |
+|---|---|
+| Damage ×1.5 (player-damage.js), EXP/DEV ×2 (exp-awards.js), money ×2 (battle-money.js), enemy level scaling (enemy-levels.js) | Possible: the code runs during play, so it can test a bit in `80097540`. Each reader needs a few more instructions in its own code cave. |
+| Fewer enemies (enemy-count.js), seal prices/stock, EXP table, tutorial text | Hard: these rewrite data files on disc; no code runs that could switch them off. |
+| Navigation Off, Permadeath | Already settings. |
+
+**Ways to get room, cheapest first:**
+1. **Repurpose the Vibration row** (the original fallback for Permadeath). The row, its bit (9) and its sprite slot already exist, so it costs almost nothing. The Vita's PS1 mode probably has no vibration (unconfirmed). The vibration side-effect call at `800f2234` (row 3) would need removing.
+2. **One "Reforged" row** that turns all code-side changes on or off together: about the same cost as the Permadeath row, so some Settings code must be compacted first.
+3. **One row per change:** the most compaction and the most risk.
+
+**Suggested first step when picked up:** option 1 or 2 with a single change (e.g. damage ×1.5), tested with the **LV65 save** (the case that broke version 1) before adding more.

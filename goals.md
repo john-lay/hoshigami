@@ -159,6 +159,7 @@ The first play-test (3 Dec 2026, Seitan Hills and the next battle) found battles
 - Which Temple of Earth stage file the story loads (all three are patched anyway). Coins dropped by session kills.
 - Whether DEV uses the same level-difference table as EXP; per-battle enemy level caps.
 - Which Leia scene plays with Permadeath OFF.
+- **Parked (5 Dec 2026): more changes as in-game settings.** Space in the Settings code is nearly used up; options and costs are in [docs/notes/settings-menu.md](docs/notes/settings-menu.md) ("Parked idea"). Keep as is for now.
 
 ### 5. Not yet built
 - **Release:** an xdelta patch against the Redump Track 1 (from `out/release/`), plus a readme / project page (screenshots and captions in `screenshots/`, text-only features listed at the end of its README).
