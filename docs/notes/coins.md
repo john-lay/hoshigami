@@ -334,3 +334,22 @@ Sources: `docs/sources/gamefaqs/ps1-coin-seal-faq-glaziusfalconar.txt` (the coin
   | 3 | Inside Temple of Water (21) | Halo | level up |
 
 - **Tested** in `sandywin` (Tower floor, bonus Flame in slot 1) by writing Ell Emblem / Halo into slot 2 in RAM: the victory screen lists both items, and the seal count in the save block went 0 → 1 (`800989a3`/`800989d6`). Screenshot `screenshots/seal-reward-bonus.png`. The story battles themselves weren't played.
+
+## Suggested seals (goal 8a, built 15 Dec 2026)
+
+**The level-up pair, confirmed in game:** two equal-level seals of the other two elements in an elemental coin's triangle (Fire / Wind / Earth, Ice / Force / Lightning). Gruned (Fire, level 3) + Wind + Earth previewed as **Gren, "LEVEL UP"** once the coin met the 3 → 4 thresholds (RNG 6 and AOE 13 set in RAM). With RNG 5 the same pair previewed **no change at all**: an unready coin gains nothing, and the two seals would be used up for nothing.
+
+**Engrave panel** (`800e9ea0`, SHOP.BIN, drawn every frame; a0 = s3 = shop struct `800fb588`):
+- +200 coin (-1 until picked), +208 / +212 the two seals as list indexes (-1 = empty; +212 = -2 from the start in "1 seal" mode), +192 / +196 the text record handles of the two seal names, +220 / +224 their "redraw" flags (set by the input code when a seal is chosen).
+- s4 = `800cefb0`, the text records (20 bytes: +0 x, +2 y, +4 string, +8 / +10 VRAM x, y, +12 length, +14 state, +16 palette flag, +18 layer). Seal names go at x 182, y 151 / 189, VRAM 987, 388 / 400, through `8005a0f0(record, redraw)`.
+- s1 = the coin's record (+1 element, +2 level − 1). The shown seal list: item IDs at `800964a8` (halfwords), name pointers at `80095ea8`.
+- An empty slot draws nothing: the first branches (`800ea1ac`) to the second slot's code (`800ea30c`), the second (`800ea3e8`) to the end (`800ea4e0`).
+- **Element codes** (coin name table `8008acc0`, 5 levels × 8 bytes each): 0 Force, 1 Fire, 2 Earth, 3 Ice, 4 Lightning, 5 Wind.
+- **Seal item IDs**: 8 per element in FAQ order (Fire, Earth, Force, Ice, Lightning, Wind, Light, Darkness), level-1 first: Fire 205, Earth 213, Force 221, Ice 229, Lightning 237, Wind 245; Halo = 258. Item records: `80010ef8` + 28 × ID (+4 name pointer, +15 icon).
+- **Seal counts** (one byte per item ID): `800988d4` + ID in the save block, `800fe858` + ID in the shop's copy.
+
+**Text colour** (`80059920`, SLUS): Latin text is one sprite per letter, colour 117 for R, G and B (`li v0, 117` at `80059a0c`), one font palette. Record +16 is read only by the Japanese-text path (0/1 palette). `patches/text-dim.js` makes that colour 117 − (+16 >> 1), so 0/1 still mean 117. Checked unchanged: shop, battle, world-map and town menus, Settings.
+
+**`patches/seal-suggest.js`:** both "empty" branches go to a cave (800f2584) that, in "2 seals" mode with an elemental coin below level 5, writes the suggested name into that slot's text record, dimmed (colour 0x50), and redraws only when the string changes. The second slot suggests the pair's other seal if the first slot holds the one it would have suggested.
+
+**Finding a cave:** a function whose `addiu sp` prologue nothing references can still be called: several SHOP.BIN functions start a few instructions *before* their prologue (`jal 800e1b7c` → prologue at 800e1b84). Check that the word before the prologue ends the previous function (`jr ra` + delay), then confirm with an execution breakpoint (GDB `Z0`, which DuckStation supports) while using the screens. 800f2584 passed both (buy, sell, engrave). 800ef974, which the static scan also flagged, is a state dispatcher (a `jr` through a jump table), so clearly live.

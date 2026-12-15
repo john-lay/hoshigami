@@ -71,8 +71,8 @@ const cave = [
   sw(V0, 16, S0),
   jr(RA),
   addiu(SP, SP, 24),
-  NOP, NOP, NOP, NOP, NOP, NOP,
 ];
+// The cave's last 6 words (CAVE + 30 words) are left to patches/text-dim.js.
 
 module.exports = {
   name: "coin-potential",
@@ -92,7 +92,6 @@ module.exports = {
         0x24423a18, 0x02028021, 0x24020004, 0xae030010, 0x2403002a, 0x02002021,
         0xa6020000, 0x0c00b2b2, 0xa6030002, 0x02001021, 0x3c048009, 0x24030001,
         0xa48375a0, 0x24030001, 0xae000044, 0xae000048, 0xae030050, 0x0800f105,
-        0xae000054, 0x00001021, 0x8fbf0014, 0x8fb00010, 0x03e00008, 0x27bd0018,
       ),
       to: word(...cave),
     },
