@@ -13,6 +13,7 @@ Agreed 28 Nov 2026. Supporting research: [hoshigami-pain-points.md](hoshigami-pa
 | 5. Title subtitle | Built 29 Nov 2026: "REFORGED" replaces the Japanese tagline (tested from a fresh boot); user approved the look | — |
 | 6. Easier to buy things | Built 29 Nov 2026: battle money ×2 (tested) | User to play and judge |
 | 7. Shorter battles | **Added 3 Dec 2026** after the first play-test. 7a: party attacks do ×1.5 damage (preview shows it). 7b: story battles keep about 2/3 of their enemies (1,116 → 796); tested in Seitan Hills | User to play chapter 1–2 and judge both |
+| 8. Coin levelling easy to find | Agreed 15 Dec 2026 after the second play-test: 8a suggested seals (dimmed) on the engrave screen, 8b seal descriptions, 8c shopkeeper hint | 8a: research the engrave panel |
 
 Details are under each goal below. How things work is in [docs/notes/](docs/notes/).
 
@@ -116,6 +117,14 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
   - **7b. Fewer enemies per stage (built 3 Dec 2026):** each story battle keeps about 2/3 of its enemies (16 → 11, 10 → 7), cutting plain soldiers from the end of the list, never leaders or named characters. 1,116 → 796 enemies in 78 battles. Tested in Seitan Hills (10 → 7: plays, wins, story continues). Settings `KEEP`, `MIN_KEEP` in `tools/gen-enemy-count.js`. Notes: [docs/notes/enemies.md](docs/notes/enemies.md). Fewer kills also means less money and EXP per battle.
   - **7c. Turn order shows sides (built 3 Dec 2026, user request):** a thin line under each portrait in the turn order bar, blue for the party and red for enemies (`patches/turn-bar-sides.js`, notes in battle-menus.md). A red tint on enemy portraits came first; the user preferred something subtler.
   - Maybe later: CF (coin spell) damage, which is a separate code path; ending a turn takes about 6 confirmations (End → Defend → Yes → RAP bar → Proceed → facing).
+
+### 8. Make coin levelling easy to find
+- **Added 15 Dec 2026, from the second play-test** (stuck at Fort Yugo; see "Second play-test findings" under Next). The user didn't know which seals level a coin up, guessed "same element", and was afraid of wasting scarce seals.
+- One step at a time:
+  - **8a. Suggested seals on the engrave screen.** In "2 seals" mode, once an elemental coin is picked, the two empty Seal slots show the level-up pair (the other two elements of the coin's triangle, plain level-1 seals) as dimmed text, **always**, whether or not the coin is ready yet (user's choice). A chosen seal replaces the suggestion. 1 seal mode shows nothing for now. Text only, no icons.
+  - **8b. Seal descriptions** that say what each seal does and which coins it levels up.
+  - **8c. A shopkeeper hint** at the engraver: you see the result before anything is used, and a coin needs enough POT / MCP / RNG to level up.
+  - Maybe later: in 1 seal mode, suggest the seal that fixes what the coin is missing (e.g. the POT seal when POT < 30); suggestions for cure and status coins.
 
 ## Not goals for now
 
