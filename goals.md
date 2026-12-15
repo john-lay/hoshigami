@@ -135,6 +135,14 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
 
 **Goals 1–6 built; goal 7 (shorter battles) built after the first play-test:** 7a party attacks ×1.5, 7b story battles keep about 2/3 of their enemies, 7c a blue/red line under each turn-order portrait. The full build is in `out/release/Hoshigami Reforged.cue` and the EBOOT at `out/pbp/PSP/GAME/HOSHIGAMI/EBOOT.PBP` (rebuilt 3 Dec 2026, 22:04; copy the `PSP` folder to the Vita). Rebuild with `node tools/make-disc.js` then `sh tools/make-eboot.sh`.
 
+### Second play-test findings (15 Dec 2026)
+Played chapter 1 into chapter 2 on the goal 7 build. **Chapter 1 to Carmwell went smoothly** (goal 7 seems to work), with no broken scenes reported. **Stuck at Fort Yugo:**
+- **No coins had been levelled up,** and the user didn't know how coin levelling works. The coin system isn't intuitive. Boko's walkthrough says right before Fort Yugo: "make sure to power up your coins, have some lv2 coins with high POT and AOE, have a lot of cure coins". So the game expects upgraded coins here, and Fort Yugo is a wall for anyone who hasn't done that.
+- **Temples were found only by chance:** learning deity skills and changing deity. It's unclear which skills are available or worth having.
+- **Is it just the user? No.** Every source in the research doc says the same: coins are "Guide Dang It" (TV Tropes); "the tutorial is fairly vague about what a Coinfeigm actually is"; the Coin/Seal FAQ author had to read memory with a SharkLink to learn the rules; the tutorial is all text with no way to jump between topics; deity effects are hidden (stat growth, coins per deity); many deity skills are filler. See hoshigami-pain-points.md, sections 1, 3 and 4. Goal 4D only added the MCP potential and tutorial pages, which a player has to go looking for.
+- **What we don't know yet:** whether the chapter 2 seal rewards (Ell Emblem at Clair Mountains, Harmony at Savah Canal) arrived and whether the user knew what to do with them.
+- **To discuss next (no decision yet):** how to make coin levelling and temples easier to find and understand.
+
 ### 1. Play-test (you)
 The first play-test (3 Dec 2026, Seitan Hills and the next battle) found battles too long, which led to goal 7. Next: a **new game** (save states hold old code), chapter 1 into chapter 2, no optional battles. Watch for:
 - **Battle length and difficulty** with ×1.5 damage and fewer enemies. Levers: `DAMAGE_SHIFT` in player-damage.js (×2 / ×1.5 / ×1.25), `KEEP` / `MIN_KEEP` in tools/gen-enemy-count.js (rerun it, then rebuild).
