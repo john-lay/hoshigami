@@ -149,7 +149,32 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
   - a PSP/Vita EBOOT for the user's own personal build only (it contains the whole game, so it's never shared)
 - It's built one small step at a time: build a piece, play it, adjust, then the next.
 
-## Next (updated end of 3 Dec 2026)
+## Next (updated end of 16 Dec 2026)
+
+### Status at the end of 16 Dec 2026
+- **Built and tested this session** (disc and EBOOT rebuilt 22:06; copy the `PSP` folder to the Vita):
+  - **8a** suggested seals: the engrave screen's empty Seal slots show the coin's level-up pair, dimmed.
+  - **8b** seal descriptions: Buy → Seal says what every sold seal does. Elemental seals: "Helps level up Earth & Wind coins". Special seals: Shadow, Halo, White, Ell/Tys Emblem. Boost seals name their three coins.
+  - **Goal 9:** healing items ×2, healing and cure items half the RAP.
+- **Confirmed in game:**
+  - A level-up pair must be the same rank (same price): Brown + Green works, Earth + Green doesn't.
+  - An unready coin gains nothing from the pair.
+  - Halo levels up a ready coin on its own; Shadow resets a coin to level 1.
+  - Boost seals need one exact coin plus that coin's own seal of its rank.
+  - Enemies don't use items.
+- **Not tested in play yet:** all of the above on the Vita in a real chapter 2 run. That's the user's next play-test.
+- **Next steps, in order:**
+  1. **Ask how 8a, 8b and goal 9 feel in play.** Did a coin get levelled before Fort Yugo? Is the dimmed text readable on the Vita? Is healing now too strong?
+  2. **8c, the shopkeeper hint** at the engraver: the result is previewed before anything is used; the coin must be ready or the seals do nothing; the two seals must be the same price.
+  3. **Smaller follow-ups the user may want:**
+     - Purity also levels up Cure coins (walkthrough, not yet checked), so its line could say so.
+     - A price/potential note on the coin Buy list.
+     - Partner seals for the boost lines (needs a second line).
+     - Descriptions on the engrave screen's seal list.
+  4. **Temples and deity skills:** how to make them easier to find and understand (from the second play-test, not started).
+  5. **Parked:** the same-element warning in the engrave preview (decided: preview; not a priority).
+- **Free space left:** SHOP.BIN `800e98a0` block 1 word, `800e5160` 27 words. The SLUS cave is full.
+
 
 **Goals 1–6 built; goal 7 (shorter battles) built after the first play-test:** 7a party attacks ×1.5, 7b story battles keep about 2/3 of their enemies, 7c a blue/red line under each turn-order portrait. The full build is in `out/release/Hoshigami Reforged.cue` and the EBOOT at `out/pbp/PSP/GAME/HOSHIGAMI/EBOOT.PBP` (rebuilt 3 Dec 2026, 22:04; copy the `PSP` folder to the Vita). Rebuild with `node tools/make-disc.js` then `sh tools/make-eboot.sh`.
 
@@ -162,7 +187,7 @@ Played chapter 1 into chapter 2 on the goal 7 build. **Chapter 1 to Carmwell wen
   - The user's guess at the rule was "same deity or opposing deity?". Neither is right: the cheap level-up is two equal-level seals of the *other two elements in the coin's triangle* (Fire + Wind + Earth, Ice + Force + Lightning). Nothing in the game hints at this.
   - The user engraved **same-element seals** on their coins, the "logical" move. A same level-1 seal gives MCP +5 (only up to potential) and POT −2 (coin FAQ appendix). **Trap:** chapter 2 shop coins (tier 1) are sold *ready* to level up (POT 30, RNG 6, potential 40–60; MCP 40 after 4B). Each same seal pushes POT below the 30 the level-up needs, and on a potential-40 coin the MCP +5 does nothing, because 4B already starts it at 40. One "strong" level-1 seal (the element the coin beats) undoes one same seal exactly (MCP −5, POT +2).
   - Not noticed: the engrave screen already previews the result before you confirm, and 4C makes two-seal engraving predictable. The game doesn't make clear that it's safe to look.
-- **To discuss next (no decision yet):** how to make coin levelling and temples easier to find and understand.
+- **To discuss next:** coin levelling became goal 8 (8a built 15 Dec 2026, 8b 16 Dec 2026). Temples are still open.
 
 ### 1. Play-test (you)
 The first play-test (3 Dec 2026, Seitan Hills and the next battle) found battles too long, which led to goal 7. Next: a **new game** (save states hold old code), chapter 1 into chapter 2, no optional battles. Watch for:
