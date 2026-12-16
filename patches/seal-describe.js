@@ -2,8 +2,9 @@
 // you like to buy?" whatever was highlighted. For the elemental seals that make a level-up
 // pair (the four ranks the shops sell: Fire, Red, Flame, Inferno and the same for each
 // element), it now says which coins the seal helps level up, e.g. Fire: "Helps level up Earth
-// & Wind coins". Five Light / Dark seals have their own line (SPECIAL below), e.g. Shadow:
-// "Sends a coin back to level 1". Other seals keep the original line. See docs/notes/coins.md
+// & Wind coins". The Light / Dark seals the shops sell have their own line (SPECIAL below),
+// e.g. Shadow: "Sends a coin back to level 1", Domination: "Boosts Gruned, Bondes & Blisu
+// coins". Other seals keep the original line. See docs/notes/coins.md
 // ("Seal descriptions").
 //
 // The rule, checked in game (16 Dec 2026): a coin levels up with one seal of each of the other
@@ -25,7 +26,7 @@
 // Within an element: 0 plain (Fire), 1 colour (Red), 2 (Flame), 3 crest, 4 weapon, 5 (Inferno),
 // 6 power, 7 emblem. Ranks 0, 1, 2 and 5 are the level-up seals (mask 0x27).
 //
-// The space: 800e98a0-800e9b94 (190 words) is the engraving's "unexpected result" code, which
+// The space (strings that don't fit go to REGION2, see below): 800e98a0-800e9b94 (190 words) is the engraving's "unexpected result" code, which
 // runs only when the random flag (shop +256) is set. patches/engrave-no-random.js stopped that
 // flag being set; this patch also makes the branch over it unconditional (800e9898), so the
 // block can never run. Nothing else in SHOP.BIN branches, jumps or points into it.
@@ -33,6 +34,10 @@
 const { word } = require("../tools/patchlib.js");
 
 const REGION = 0x800e98a0, REGION_WORDS = 190;
+// More room for strings: 800e5160 sets "Sell what?" like 800e5268 sets the Buy prompt, but
+// nothing calls or points to it, and an execution breakpoint never hit while using Sell
+// (16 Dec 2026). The previous function ends right before it (jr ra at 800e5158).
+const REGION2 = 0x800e5160, REGION2_WORDS = 66;
 const SKIP_BRANCH = 0x800e9898; // beq v0, zero, 800e9b98 (flag clear: skip the random result)
 const HOOK = 0x800e3574;        // jal 800e5268 in the seal Buy list handler
 const PROMPT = 0x800e5268;      // sets and draws "Which would you like to buy?"
@@ -50,10 +55,20 @@ const TEXT = [
   "Helps level up Force & Ice coins",       // Lightning, Purple, Spark, Thunderclap
   "Helps level up Fire & Earth coins",      // Wind, Green, Breeze, Mistral
 ];
-// Light / Dark seals (item IDs 253-268), each checked in the engrave preview (16 Dec 2026).
-// The eight "boost" seals (Purity, Ell Crest, Harmony, Life, Night, Tys Crest, Domination,
-// Death) only work with three exact coin + seal pairs each, too many for one line: not yet.
+// Light / Dark seals (item IDs 253-268), checked in the engrave preview (16 Dec 2026).
+// The eight "boost" seals each give a big boost (MCP +10, POT +10, RNG +1, AOE +1) to three
+// exact coins, each with its own-element seal of its rank (Domination: Gruned + Flame, Bondes +
+// Yellow, Blisu + Ice; Gruned + Fire + Domination gives no boost). The pairs don't fit one
+// line, so the line names the coins (user's choice) and the engrave preview shows the rest.
 const SPECIAL = {
+  255: "Boosts Galfo, Laira & Zeno coins",       // Purity: + Russet / Lightning / Mistral
+  256: "Boosts Gain, Laicle & Zel coins",        // Ell Crest: + Land / Purple / Wind
+  257: "Boosts Gaiga, Laizon & Zepherd coins",   // Harmony: + Earth / Spark / Green
+  259: "Boosts Gaiz, Laineed & Zephin coins",    // Life: + Brown / Thunderclap / Breeze
+  263: "Boosts Grulla, Bolunga & Blen coins",    // Night: + Fire / Impact / Frost
+  264: "Boosts Greis, Bonga & Bleeya coins",     // Tys Crest: + Red / Force / Glacier
+  265: "Boosts Gruned, Bondes & Blisu coins",    // Domination: + Flame / Yellow / Ice (tested)
+  267: "Boosts Gren, Bondeo & Blista coins",     // Death: + Inferno / Brimstone / Blue
   254: "Boosts Earth, Wind & Lightning coins", // White: Gaiz MCP +3, POT +3; on Gruned (Fire) MCP -2, POT -2
   258: "Levels up a ready coin on its own",    // Halo: ready Gruned -> Gren; unready: no change
   260: "RNG +1 for any coin",                  // Ell Emblem
@@ -164,23 +179,32 @@ const program = (TABLE, STABLE) => [
 let pass = assemble(REGION, program(REGION, REGION));
 const TABLE = pass.labels.TABLE, STABLE = TABLE + 4 * TEXT.length;
 pass = assemble(REGION, program(TABLE, STABLE));
+// Strings fill what's left of REGION, then REGION2.
 const STRINGS = STABLE + 4 * SPECIAL_COUNT;
-const strBytes = [];
-const addStr = (t) => { const p = STRINGS + strBytes.length; strBytes.push(...Buffer.from(t + "\0", "latin1")); return p; };
+const areas = [
+  { start: STRINGS, size: REGION + 4 * REGION_WORDS - STRINGS, bytes: [] },
+  { start: REGION2, size: 4 * REGION2_WORDS, bytes: [] },
+];
+const addStr = (t) => {
+  const b = Buffer.from(t + "\0", "latin1");
+  const a = areas.find((x) => x.bytes.length + b.length <= x.size);
+  if (!a) throw new Error("no room for: " + t);
+  const p = a.start + a.bytes.length; a.bytes.push(...b); return p;
+};
 const ptrs = TEXT.map(addStr);
 const sptrs = Array.from({ length: SPECIAL_COUNT }, (_, i) => (SPECIAL[SPECIAL_FIRST + i] ? addStr(SPECIAL[SPECIAL_FIRST + i]) : 0));
-while (strBytes.length % 4) strBytes.push(0);
-const strWords = [];
-for (let i = 0; i < strBytes.length; i += 4) strWords.push(Buffer.from(strBytes.slice(i, i + 4)).readUInt32LE(0));
-const code = [...pass.out, ...ptrs, ...sptrs, ...strWords];
+const toWords = (bytes) => {
+  const b = [...bytes]; while (b.length % 4) b.push(0);
+  const w = []; for (let i = 0; i < b.length; i += 4) w.push(Buffer.from(b.slice(i, i + 4)).readUInt32LE(0));
+  return w;
+};
+const code = [...pass.out, ...ptrs, ...sptrs, ...toWords(areas[0].bytes)];
+const code2 = toWords(areas[1].bytes);
 if (code.length > REGION_WORDS) throw new Error(`region overflow: ${code.length} words`);
 
-const orig = (() => {
-  // The region's original words, for the build's check (read from the extracted SHOP.BIN).
-  const p = require("path").join(__dirname, "..", "out", "disc", "SHOP.BIN");
-  const b = require("fs").readFileSync(p);
-  return word(...Array.from({ length: code.length }, (_, i) => b.readUInt32LE(REGION - 0x800da258 + 4 * i)));
-})();
+// The original words, for the build's check (read from the extracted SHOP.BIN).
+const shopBin = require("fs").readFileSync(require("path").join(__dirname, "..", "out", "disc", "SHOP.BIN"));
+const orig = (addr, n) => word(...Array.from({ length: n }, (_, i) => shopBin.readUInt32LE(addr - 0x800da258 + 4 * i)));
 
 module.exports = {
   name: "seal-describe",
@@ -200,8 +224,13 @@ module.exports = {
     },
     {
       addr: REGION, why: "seal descriptions (in the now unreachable random-result code)",
-      from: orig,
+      from: orig(REGION, code.length),
       to: word(...code),
     },
+    ...(code2.length ? [{
+      addr: REGION2, why: "seal description strings (in an unused function)",
+      from: orig(REGION2, code2.length),
+      to: word(...code2),
+    }] : []),
   ],
 };
