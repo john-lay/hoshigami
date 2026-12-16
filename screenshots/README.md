@@ -14,6 +14,7 @@ Taken in DuckStation with the hack applied. Each is the game picture only (800×
 | `seal-describe.png` | **Seal descriptions (goal 8b).** In the coin shop's seal list, the top line says which coins the highlighted seal helps level up: Brown (an Earth seal) helps **Fire & Wind** coins. Other seals keep "Which would you like to buy?". |
 | `seal-describe-special.png` | **Special seal descriptions (goal 8b).** White, Halo, Ell Emblem, Tys Emblem and Shadow get their own line too: White "Boosts Earth, Wind & Lightning coins", Shadow "Sends a coin back to level 1". |
 | `seal-describe-boost.png` | **Boost seal descriptions (goal 8b).** The eight boost seals name the three coins they boost, e.g. Domination: "Boosts Gruned, Bondes & Blisu coins". |
+| `item-heal-shop.png` | **Stronger healing items (goal 9).** Healing items heal twice as much for half the RAP: Nut of Vigor now "Restores 600 HP" at Cost 30 (was 300 HP, 60). |
 | `engrave-no-random.png` | **Predictable engraving (goal 4C).** Two-seal engraving could randomly turn a coin into a different one ("Wow, I didn't expect this to happen."). Now it always does what the recipe says: "It turned out as expected." |
 | `tutorial-coin-help-1.png` | **Coin help in the tutorial (goal 4D).** Option → Tutorial → Coinfeigm → Coin's Statistics now explains the potential shown after the "/" (right panel, lower half). |
 | `tutorial-coin-help-3.png` | The same topic's last page, blank in the original, now has tips: casts per battle ≈ MCP ÷ CPC, what engraving can do, and that a level-up resets a coin's stats. |
