@@ -375,3 +375,16 @@ On Gruned (Fire, level 3) unless noted; one seal unless noted.
 - **White:** on an Earth coin (Gaiz) MCP +3, RC +1, POT +3; on Gruned (Fire) MCP −2, RC −1, POT −2. Matches the FAQ: Light-side seals boost Earth / Wind / Lightning coins, Dark-side seals Fire / Force / Ice.
 - **Boost seals:** Domination alone does nothing on Gruned; **Gruned + Flame + Domination** gives MCP +10, CPC −5, RC −5, RNG +1, AOE +1, POT +10 (as the FAQ says), but **Gruned + Fire + Domination** gives only Fire's own effect. So each boost seal needs one exact coin plus that coin's own-element seal of its rank. FAQ pairs: Night: Grulla + Fire, Bolunga + Impact, Blen + Frost. Tys Crest: Greis + Red, Bonga + Force, Bleeya + Glacier. Domination: Gruned + Flame, Bondes + Yellow, Blisu + Ice. Death: Gren + Inferno, Bondeo + Brimstone, Blista + Blue. Harmony: Gaiga + Earth, Laizon + Spark, Zepherd + Green. Life: Gaiz + Brown, Laineed + Thunderclap, Zephin + Breeze. Purity: Galfo + Russet, Laira + Lightning, Zeno + Mistral. Ell Crest: Gain + Land, Laicle + Purple, Zel + Wind.
 - `seal-describe.js` shows a line for White, Halo, Ell Emblem, Tys Emblem, Shadow and the eight boost seals (table for item IDs 253–268; boost lines name the three coins). The first block is full (189 of 190 words); the remaining strings go in `800e5160` (39 of its 66 words), the unused "Sell what?" function. Sell checked afterwards.
+
+## Area of effect (AOE) and range (RNG), for players (16 Dec 2026)
+
+Written up after the user asked how some spells hit several tiles.
+- **AOE** is how many tiles a cast hits, centred on the target tile: **1** (that tile only), **5** (a plus: the tile and its 4 neighbours), **13** (a diamond 2 tiles out), **25** (a diamond 3 tiles out), **ALL** (the whole map, e.g. Forbidden coins such as Galema). One "step" of AOE is one row of this list. In the coin record AOE is stored as a step code (code 1 = 5, code 2 = 13); the menus show the tile count.
+- **RNG** is how far away the target tile can be (5 to 8; the coin FAQ says it can't drop below 5 or rise more than 3 points).
+- **Ways to raise AOE:**
+  - **Tys Emblem**: one step (checked: Gruned AOE 5 → 13).
+  - **Boost combos**: one step (checked: Gruned + Flame + Domination).
+  - **Some two-seal recipes** that aren't a level-up give AOE +1 but cost POT (coin FAQ).
+  - **Higher coin levels** have bigger base areas.
+- **Catch:** a level-up resets AOE with the other stats to the new level's base (checked: Gruned AOE 13 → Gren AOE 5). So level a coin up first, then use a Tys Emblem.
+- Sources: coin FAQ (terminology section and its AOE diagram) plus the checks above. Possible player help later: an AOE line in the tutorial pages or a seal description.
