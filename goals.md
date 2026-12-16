@@ -14,7 +14,7 @@ Agreed 28 Nov 2026. Supporting research: [hoshigami-pain-points.md](hoshigami-pa
 | 6. Easier to buy things | Built 29 Nov 2026: battle money ×2 (tested) | User to play and judge |
 | 7. Shorter battles | **Added 3 Dec 2026** after the first play-test. 7a: party attacks do ×1.5 damage (preview shows it). 7b: story battles keep about 2/3 of their enemies (1,116 → 796); tested in Seitan Hills | User to play chapter 1–2 and judge both |
 | 8. Coin levelling easy to find | Agreed 15 Dec 2026 after the second play-test. **8a built and tested (15 Dec 2026):** in "2 seals" mode the empty Seal slots show the coin's level-up pair, dimmed. **8b built and tested (16 Dec 2026):** in the seal Buy list, the top line says which coins the highlighted seal helps level up. Next: 8c shopkeeper hint | User to try 8a and 8b together; then 8c |
-| 9. Stronger healing items | **Built and tested 16 Dec 2026** (user's request): Recover Seed / Healing Fruit / Nut of Vigor heal 100 / 200 / 600 HP (×2), and all four healing items cost half the RAP (20 / 20 / 30 / 40) | User to play and judge |
+| 9. Stronger healing items | **Built and tested 16 Dec 2026** (user's request): Recover Seed / Healing Fruit / Nut of Vigor heal 100 / 200 / 600 HP (×2), and all four healing items cost half the RAP (20 / 20 / 30 / 40); the eight cure items cost half the RAP too (user, same day) | User to play and judge |
 
 Details are under each goal below. How things work is in [docs/notes/](docs/notes/).
 
@@ -132,7 +132,7 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
 ### 9. Stronger healing items
 - **Asked 16 Dec 2026:** the user had only Recover Seed (50 HP) and Healing Fruit (100 HP) and asked to double item healing and halve the RAP cost.
 - **Enemies don't use items** (checked first: the current item is set only by the player's item menu), so this helps only the player. See [docs/notes/items.md](docs/notes/items.md).
-- **Built and tested:** `patches/item-heal.js` (heal amounts, GAME.BIN; setting `HEAL_FACTOR`) and `patches/item-rap.js` (RAP cost byte and descriptions, SLUS; setting `RAP_DIVISOR`). In battle a Recover Seed healed 1 → 101 HP; the item shop shows "Restores 100 HP", Cost 20, and Nut of Vigor "Restores 600 HP", Cost 30 (screenshot `item-heal-shop.png`). Cure items (Antidote … Panacea) unchanged.
+- **Built and tested:** `patches/item-heal.js` (heal amounts, GAME.BIN; setting `HEAL_FACTOR`) and `patches/item-rap.js` (RAP cost byte and descriptions, SLUS; setting `RAP_DIVISOR`). In battle a Recover Seed healed 1 → 101 HP; the item shop shows "Restores 100 HP", Cost 20, and Nut of Vigor "Restores 600 HP", Cost 30 (screenshot `item-heal-shop.png`). **Cure items too (user, same day):** Antidote … Panacea cost half the RAP (40 → 20, 60 → 30, 80 → 40; item shop shows Antidote Cost 30, Eyedrop Cost 20).
 - **To watch:** with battle money ×2 too, healing may now be cheap enough to make Cure coins matter less.
 
 ## Not goals for now

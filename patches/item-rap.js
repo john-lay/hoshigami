@@ -1,9 +1,9 @@
-// Healing items cost half the RAP (user's request, 16 Dec 2026), and their descriptions show
+// Healing and cure items cost half the RAP (user's request, 16 Dec 2026), and their descriptions show
 // the new heal amounts from patches/item-heal.js. See docs/notes/items.md.
 //
 // Item records (80010ef8 + 28 x ID, SLUS): +13 is the RAP cost (one byte), +24 points at the
 // description. Each description string has a 16-byte slot, so "Restores 100 HP" fits where
-// "Restores 50 HP" was. The cure items (Antidote ... Panacea) are unchanged.
+// "Restores 50 HP" was. The cure items (Antidote ... Panacea) cost half the RAP too.
 
 const { str } = require("../tools/patchlib.js");
 const { HEAL_FACTOR, HEALS } = require("./item-heal.js");
@@ -17,6 +17,15 @@ const ITEMS = [
   { id: 194, name: "Healing Fruit", rap: 40, desc: 0x80014b9c },
   { id: 195, name: "Nut of Vigor", rap: 60, desc: 0x80014b7c },
   { id: 196, name: "Blessed Fruit", rap: 80 },
+  // Cure items, halved too for consistency (user, 16 Dec 2026).
+  { id: 197, name: "Antidote", rap: 60 },
+  { id: 198, name: "Eyedrop", rap: 40 },
+  { id: 199, name: "Unbind", rap: 40 },
+  { id: 200, name: "Braven", rap: 40 },
+  { id: 201, name: "Sedative", rap: 40 },
+  { id: 202, name: "Awakener", rap: 60 },
+  { id: 203, name: "Refeigm", rap: 60 },
+  { id: 204, name: "Panacea", rap: 80 },
 ];
 
 const patches = [];
