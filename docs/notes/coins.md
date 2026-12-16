@@ -353,3 +353,15 @@ Sources: `docs/sources/gamefaqs/ps1-coin-seal-faq-glaziusfalconar.txt` (the coin
 **`patches/seal-suggest.js`:** both "empty" branches go to a cave (800f2584) that, in "2 seals" mode with an elemental coin below level 5, writes the suggested name into that slot's text record, dimmed (colour 0x50), and redraws only when the string changes. The second slot suggests the pair's other seal if the first slot holds the one it would have suggested.
 
 **Finding a cave:** a function whose `addiu sp` prologue nothing references can still be called: several SHOP.BIN functions start a few instructions *before* their prologue (`jal 800e1b7c` → prologue at 800e1b84). Check that the word before the prologue ends the previous function (`jr ra` + delay), then confirm with an execution breakpoint (GDB `Z0`, which DuckStation supports) while using the screens. 800f2584 passed both (buy, sell, engrave). 800ef974, which the static scan also flagged, is a state dispatcher (a `jr` through a jump table), so clearly live.
+
+## Seal descriptions (goal 8b, built 16 Dec 2026)
+
+**Same rank, confirmed in game:** a ready Gruned (Fire, RNG 6 and AOE code 2 set in RAM) levels up with **Brown + Green** (rank 2) as with Earth + Wind, but **Earth + Green** only changes stats (MCP 93, CPC 50, RC 62, RNG 7, POT 113). In the shop each rank has one price (800 / 1,000 / 1,700 / 1,800), so "same price" is the rule a player can see.
+
+**Item descriptions:** item records have a description pointer at +24 (`80010ef8` + 28 × ID). All 64 seals point at one empty string (`800949dc`), and the coin shop never reads it (no read of that string while browsing the seal list). The item shop's info panel shows +24 ("Restores 50 HP").
+
+**Seal Buy list** (`800e32a4`, SHOP.BIN, every frame; s0 = shop struct): +172 cursor, +136 highlighted item ID, +140 its price. With no button pressed it calls `800e5268(shop, 0)`, which writes the prompt (message table `800f7c20`; entry `800f7c38` = "Which would you like to buy?") into text record shop +112 at x 54, y 38, VRAM 960 / 268, and draws it with redraw 0. A shorter string drawn with redraw 0 leaves the old tail on screen. The box fits about 40 characters at x 54; 38 is safe.
+
+**`patches/seal-describe.js`:** the call at `800e3574` goes to DESC, which shows the element's line for ranks 0, 1, 2 and 5 (item ID − 205: element = ÷ 8, rank = remainder) and the usual line otherwise, redrawing whenever the string changes, then joins `800e5268` after its string load (`800e52cc`).
+
+**Space:** `800e98a0`–`800e9b94` (190 words) is the engraving's random-result code. It runs only when the flag at shop +256 is set, which `engrave-no-random.js` stopped; the branch over it (`800e9898`) is now unconditional. A scan found no branch, jump or pointer into it from elsewhere in SHOP.BIN. Engraving tested afterwards ("It turned out as expected."). Also found: `800e5160` (66 words) sets "Sell what?" and is never called (breakpoint while using Sell); still free.
