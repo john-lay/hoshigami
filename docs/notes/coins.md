@@ -365,3 +365,13 @@ Sources: `docs/sources/gamefaqs/ps1-coin-seal-faq-glaziusfalconar.txt` (the coin
 **`patches/seal-describe.js`:** the call at `800e3574` goes to DESC, which shows the element's line for ranks 0, 1, 2 and 5 (item ID − 205: element = ÷ 8, rank = remainder) and the usual line otherwise, redrawing whenever the string changes, then joins `800e5268` after its string load (`800e52cc`).
 
 **Space:** `800e98a0`–`800e9b94` (190 words) is the engraving's random-result code. It runs only when the flag at shop +256 is set, which `engrave-no-random.js` stopped; the branch over it (`800e9898`) is now unconditional. A scan found no branch, jump or pointer into it from elsewhere in SHOP.BIN. Engraving tested afterwards ("It turned out as expected."). Also found: `800e5160` (66 words) sets "Sell what?" and is never called (breakpoint while using Sell); still free.
+
+### Light / Dark seals (checked in the engrave preview, 16 Dec 2026)
+
+On Gruned (Fire, level 3) unless noted; one seal unless noted.
+- **Shadow:** "LEVEL DOWN" to Grulla (level 1) with level-1 base stats (MCP 20, CPC 20, RC 54, RNG 6, AOE 1, POT 20).
+- **Halo:** levels up a *ready* coin on its own (Gruned → Gren, "LEVEL UP"); no change on an unready one.
+- **Ell Emblem:** RNG +1. **Tys Emblem:** AOE one step up (5 → 13).
+- **White:** on an Earth coin (Gaiz) MCP +3, RC +1, POT +3; on Gruned (Fire) MCP −2, RC −1, POT −2. Matches the FAQ: Light-side seals boost Earth / Wind / Lightning coins, Dark-side seals Fire / Force / Ice.
+- **Boost seals:** Domination alone does nothing on Gruned; **Gruned + Flame + Domination** gives MCP +10, CPC −5, RC −5, RNG +1, AOE +1, POT +10 (as the FAQ says), but **Gruned + Fire + Domination** gives only Fire's own effect. So each boost seal needs one exact coin plus that coin's own-element seal of its rank. FAQ pairs: Night: Grulla + Fire, Bolunga + Impact, Blen + Frost. Tys Crest: Greis + Red, Bonga + Force, Bleeya + Glacier. Domination: Gruned + Flame, Bondes + Yellow, Blisu + Ice. Death: Gren + Inferno, Bondeo + Brimstone, Blista + Blue. Harmony: Gaiga + Earth, Laizon + Spark, Zepherd + Green. Life: Gaiz + Brown, Laineed + Thunderclap, Zephin + Breeze. Purity: Galfo + Russet, Laira + Lightning, Zeno + Mistral. Ell Crest: Gain + Land, Laicle + Purple, Zel + Wind.
+- `seal-describe.js` shows a line for White, Halo, Ell Emblem, Tys Emblem and Shadow (table for item IDs 253–268); the boost seals keep the usual line for now. 158 of the 190 words used.

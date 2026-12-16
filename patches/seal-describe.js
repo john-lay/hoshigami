@@ -2,8 +2,9 @@
 // you like to buy?" whatever was highlighted. For the elemental seals that make a level-up
 // pair (the four ranks the shops sell: Fire, Red, Flame, Inferno and the same for each
 // element), it now says which coins the seal helps level up, e.g. Fire: "Helps level up Earth
-// & Wind coins". Other seals keep the original line. See docs/notes/coins.md ("Seal
-// descriptions").
+// & Wind coins". Five Light / Dark seals have their own line (SPECIAL below), e.g. Shadow:
+// "Sends a coin back to level 1". Other seals keep the original line. See docs/notes/coins.md
+// ("Seal descriptions").
 //
 // The rule, checked in game (16 Dec 2026): a coin levels up with one seal of each of the other
 // two elements in its triangle (Fire / Wind / Earth, Ice / Force / Lightning), both of the same
@@ -49,10 +50,21 @@ const TEXT = [
   "Helps level up Force & Ice coins",       // Lightning, Purple, Spark, Thunderclap
   "Helps level up Fire & Earth coins",      // Wind, Green, Breeze, Mistral
 ];
-for (const t of TEXT) if (t.length > 38) throw new Error(`too long for the box: ${t}`);
+// Light / Dark seals (item IDs 253-268), each checked in the engrave preview (16 Dec 2026).
+// The eight "boost" seals (Purity, Ell Crest, Harmony, Life, Night, Tys Crest, Domination,
+// Death) only work with three exact coin + seal pairs each, too many for one line: not yet.
+const SPECIAL = {
+  254: "Boosts Earth, Wind & Lightning coins", // White: Gaiz MCP +3, POT +3; on Gruned (Fire) MCP -2, POT -2
+  258: "Levels up a ready coin on its own",    // Halo: ready Gruned -> Gren; unready: no change
+  260: "RNG +1 for any coin",                  // Ell Emblem
+  266: "Sends a coin back to level 1",         // Shadow: Gruned -> Grulla, "LEVEL DOWN"
+  268: "AOE +1 for any coin",                  // Tys Emblem: AOE 5 -> 13
+};
+const SPECIAL_FIRST = 253, SPECIAL_COUNT = 16;
+for (const t of [...TEXT, ...Object.values(SPECIAL)]) if (t.length > 38) throw new Error(`too long for the box: ${t}`);
 
 // --- tiny MIPS encoder (as in seal-suggest.js) ---
-const R = { zero: 0, at: 1, v0: 2, v1: 3, a0: 4, a1: 5, a2: 6, a3: 7, t0: 8, t1: 9, t2: 10, t3: 11, t4: 12,
+const R = { zero: 0, at: 1, v0: 2, v1: 3, a0: 4, a1: 5, a2: 6, a3: 7, t0: 8, t1: 9, t2: 10, t3: 11, t4: 12, t5: 13,
   sp: 29, ra: 31 };
 const I = (op, rs, rt, imm) => ((op << 26) | (R[rs] << 21) | (R[rt] << 16) | (imm & 0xffff)) >>> 0;
 const Rt = (fn, rs, rt, rd, sh = 0) => ((R[rs] << 21) | (R[rt] << 16) | (R[rd] << 11) | (sh << 6) | fn) >>> 0;
@@ -65,6 +77,7 @@ const A = {
   sh: (rt, off, rs) => I(41, rs, rt, off),
   sw: (rt, off, rs) => I(43, rs, rt, off),
   addu: (rd, rs, rt) => Rt(33, rs, rt, rd),
+  nop: () => 0,
   xor: (rd, rs, rt) => Rt(38, rs, rt, rd),
   sltu: (rd, rs, rt) => Rt(43, rs, rt, rd),
   sll: (rd, rt, sh) => Rt(0, "zero", rt, rd, sh),
@@ -93,7 +106,7 @@ function assemble(start, lines) {
 // a0 = shop struct. The game called 800e5268 with redraw 0 every frame; a redraw is now asked
 // for whenever the string changes, in both directions (without it, going back to the shorter
 // usual line left the description's last letters on screen).
-const program = (TABLE) => [
+const program = (TABLE, STABLE) => [
   "DESC",
   A.lw("v1", 112, "a0"),                // prompt's text record
   A.lui("a3", hi(TEXT_RECORDS)),
@@ -108,7 +121,7 @@ const program = (TABLE) => [
   A.lw("t1", lo(PROMPT_STRING_PTR), "t1"), // the usual line, as 800e5268 loads it
   A.addiu("v0", "v0", -FIRST_SEAL),
   A.sltiu("v1", "v0", 8 * ELEMENTS),
-  beq("v1", "zero", "DRAW"),            // not an elemental seal: the usual line
+  beq("v1", "zero", "SPECIAL"),         // not an elemental seal
   A.andi("v1", "v0", 7),                // rank
   A.addiu("t0", "zero", LEVELUP_RANKS),
   A.srlv("t0", "t0", "v1"),
@@ -119,6 +132,20 @@ const program = (TABLE) => [
   A.lui("t4", hi(TABLE)),
   A.addu("t4", "t4", "v0"),
   A.lw("t1", lo(TABLE), "t4"),          // the description
+  beq("zero", "zero", "DRAW"),
+  A.nop(),
+  "SPECIAL",                            // Light / Dark seals: a line if the table has one
+  A.addiu("v0", "v0", FIRST_SEAL - SPECIAL_FIRST),
+  A.sltiu("v1", "v0", SPECIAL_COUNT),
+  beq("v1", "zero", "DRAW"),
+  A.sll("v0", "v0", 2),
+  A.lui("t4", hi(STABLE)),
+  A.addu("t4", "t4", "v0"),
+  A.lw("t5", lo(STABLE), "t4"),
+  A.nop(),
+  beq("t5", "zero", "DRAW"),            // no line for this one: the usual line
+  A.nop(),
+  move("t1", "t5"),
   "DRAW",                               // t1 = string to show
   A.addiu("sp", "sp", -24),             // the frame 800e5268's ending expects
   A.sw("ra", 16, "sp"),
@@ -134,16 +161,18 @@ const program = (TABLE) => [
   "TABLE",
 ];
 
-let pass = assemble(REGION, program(REGION));
-const TABLE = pass.labels.TABLE;
-pass = assemble(REGION, program(TABLE));
-const STRINGS = TABLE + 4 * TEXT.length;
+let pass = assemble(REGION, program(REGION, REGION));
+const TABLE = pass.labels.TABLE, STABLE = TABLE + 4 * TEXT.length;
+pass = assemble(REGION, program(TABLE, STABLE));
+const STRINGS = STABLE + 4 * SPECIAL_COUNT;
 const strBytes = [];
-const ptrs = TEXT.map((t) => { const p = STRINGS + strBytes.length; strBytes.push(...Buffer.from(t + "\0", "latin1")); return p; });
+const addStr = (t) => { const p = STRINGS + strBytes.length; strBytes.push(...Buffer.from(t + "\0", "latin1")); return p; };
+const ptrs = TEXT.map(addStr);
+const sptrs = Array.from({ length: SPECIAL_COUNT }, (_, i) => (SPECIAL[SPECIAL_FIRST + i] ? addStr(SPECIAL[SPECIAL_FIRST + i]) : 0));
 while (strBytes.length % 4) strBytes.push(0);
 const strWords = [];
 for (let i = 0; i < strBytes.length; i += 4) strWords.push(Buffer.from(strBytes.slice(i, i + 4)).readUInt32LE(0));
-const code = [...pass.out, ...ptrs, ...strWords];
+const code = [...pass.out, ...ptrs, ...sptrs, ...strWords];
 if (code.length > REGION_WORDS) throw new Error(`region overflow: ${code.length} words`);
 
 const orig = (() => {
