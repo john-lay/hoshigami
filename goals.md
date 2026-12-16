@@ -163,6 +163,7 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
   - Boost seals need one exact coin plus that coin's own seal of its rank.
   - Enemies don't use items.
 - **Not tested in play yet:** all of the above on the Vita in a real chapter 2 run. That's the user's next play-test.
+- **Decided at wrap-up (user):** coins are good for now (8c and the small seal follow-ups are on hold). **Skills and deities are the next topic.**
 - **Next steps, in order:**
   1. **Ask how 8a, 8b and goal 9 feel in play.** Did a coin get levelled before Fort Yugo? Is the dimmed text readable on the Vita? Is healing now too strong?
   2. **8c, the shopkeeper hint** at the engraver: the result is previewed before anything is used; the coin must be ready or the seals do nothing; the two seals must be the same price.
@@ -171,7 +172,7 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
      - A price/potential note on the coin Buy list.
      - Partner seals for the boost lines (needs a second line).
      - Descriptions on the engrave screen's seal list.
-  4. **Temples and deity skills:** how to make them easier to find and understand (from the second play-test, not started).
+  4. **Temples and deity skills (NEXT, user 16 Dec 2026):** how to make them easier to find and understand (from the second play-test, not started). Start by researching what the game shows and hides (pain-points doc sections 3–4, temple menus), then agree small steps.
   5. **Parked:** the same-element warning in the engrave preview (decided: preview; not a priority).
 - **Free space left:** SHOP.BIN `800e98a0` block 1 word, `800e5160` 27 words. The SLUS cave is full.
 
