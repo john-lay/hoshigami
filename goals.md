@@ -160,7 +160,30 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
   - a PSP/Vita EBOOT for the user's own personal build only (it contains the whole game, so it's never shared)
 - It's built one small step at a time: build a piece, play it, adjust, then the next.
 
-## Next (updated end of 16 Dec 2026)
+## Next (updated end of 17 Dec 2026)
+
+### Status at the end of 17 Dec 2026
+- **Play-test result (user):** 8a, 8b and goal 9 verified on the Vita. The dimmed seal text is readable, and every coin got levelled up.
+- **Topic: goal 10, deities and skills.** The user wants them as clear and motivating as the FFT / Ogre Tactics job systems. Research, the temple's code and all findings are in [docs/notes/deities.md](docs/notes/deities.md).
+- **Built and tested in DuckStation this session** (disc and EBOOT rebuilt 22:50; copy the `PSP` folder to the Vita):
+  - **10a** (`skill-preview.js`): Learn Skill and Change Deity show every rank's real name and description. Unreached ranks are greyed out, with a plain "S" icon, and can't be learned.
+  - **10b step 1** (`deity-refuse.js`): Change Deity says why a deity can't be picked: "Opposed to the current deity.", "This is the current deity." or "Gain a DEV level first." The original only beeped.
+  - **10c, Aid** (`aid-describe.js`): the six Aid skills say "+1 extra STR at every level-up" (SPI, CON, LUK, DEX, AGL). That is what they really do, confirmed with a breakpoint on a real level-up.
+- **Found:**
+  - Each deity's stat-growth grades (grade 0 is about +3 a level, weak stats +1–2).
+  - The deity-change rules: opposed deities are refused, and after a change you must gain a DEV level before changing again.
+  - Skill ids, and the "equipped" and "learned" checks.
+  - All in deities.md.
+- **Tool:** `ds.js watch <addr> x` sets an execution breakpoint.
+- **Not tested on the Vita yet:** 10a, 10b and 10c. That's the user's next play-test.
+- **Risk to watch:** `deity-refuse.js` puts its code in `800ebb50`–`800ebc0f`, two SHOP.BIN functions found unused (no references; breakpoints never fired in Shop, Coin and Recruit). If anything odd happens in a town shop, suspect this first.
+- **Space:** SHOP.BIN is almost full: 16 bytes at `800de4b0`, 16 at `800da52c`, and 1 word at `800e98a0`.
+- **Next steps, in order:**
+  1. **Ask how 10a–10c feel on the Vita.** Can you tell the three kinds of row apart: can learn (bright), learned (own icon, grey) and not yet ("S" icon, grey)? Are the messages clear?
+  2. **Rest of 10b: deity info.** When choosing a deity, show its growth (the stats it grows best), its coin slots (Sonova 1, Ema 4, others 2) and its good and bad weapons. First find the space or a screen to show it: SHOP.BIN is full, so look for more dead code, or put the text in SLUS data / another file.
+  3. **More of 10c (optional):** Lizard's Leg and Bat's Wing also give +1 STR per level-up but only say "Necessary for ritual of …". Other vague descriptions: Champion, Life and Death, Arms Master.
+  4. **10d, rebalance (later):** merge the many 10% steps, drop dead skills.
+  5. Still open from before: 8c (shopkeeper hint), and the smaller seal follow-ups listed below.
 
 ### Status at the end of 16 Dec 2026
 - **Built and tested this session** (disc and EBOOT rebuilt 22:06; copy the `PSP` folder to the Vita):
