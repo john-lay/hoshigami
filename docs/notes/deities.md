@@ -71,8 +71,46 @@ Source: Boko's walkthrough (`docs/sources/gamefaqs/ps1-walkthrough-boko.txt`), s
 - **Elvilla ritual:** one character with Gote's Aid, Kashis' Aid and Lizard's Leg (Ema rank 14) equipped visits the temple in Aus or Tus.
 - **Vugtis ritual:** Amu's Aid, Sonova's Aid and Bat's Wing (Zeneth rank 14) at the temple in Widden or Marfa.
 
+## The temple in game (checked 17 Dec 2026, Aus temple, LV65 save, state `temple_aus`)
+
+The temple menu is **Change Deity / Learn Skill / Status**. Both of the first two start with a character list, then a list of the 6 deities with the character's rank ("Dev N") with each, and the deity's portrait card.
+
+**Learn Skill:** pick a deity (any deity, not only the current one) to see its 16 ranks.
+- Ranks up to the character's rank show the skill's icon and name, with a one-line description at the top (for example "10% chance of weapon break/hit"; rank 16 Amu: "Sacred sword imbued with the strength of Amu.").
+- **Every rank above it is shown as "??????????????"**, and so is its description. So the player can't see what's coming, which is the main difference from FFT's job screens.
+- Aid's description is only "Amu grants divine protection".
+- On the LV65 save every reached skill was already learned (dimmed); not yet seen: how a reached-but-not-learned skill looks.
+
+**Change Deity:** pick a deity to see a **before → after comparison**: Attack, Defend, Hit, CF At, CF Df, Evade, Weight, Movement Cost (red = worse, blue = better), next to that deity's skill list (same "?????" hiding). Example, Sandy (Amu, a fist weapon) → Ema: Attack 172 → 114, Defend 123 → 90, CF At 114 → 172, CF Df 132 → 176.
+- **Not shown:** the stat the deity grows on level-up, its coin slots, its weapon good/bad list (only the effect on the current weapon shows up in the numbers), the matchups.
+- **Some deities can't be chosen, with no message.** Pressing Cross on them does nothing.
+  - **Opposed deities:** Sandy (Amu) can't pick Gote or Kashis; they're greyed out in the list. That matches the walkthrough's "Amu is opposed to Gote and Kashis". So a character can't switch straight to an opposed deity.
+  - **Too soon after a change:** Fazz (Kashis, 0/100 DEV) couldn't pick anything, not even Sonova, which isn't opposed to Kashis. That fits the walkthrough's rule that you must gain a DEV rank after a change. The list didn't look greyed out for him.
+- The current deity is greyed out as well.
+
+## Which skills are worth having (assessment, 17 Dec 2026)
+
+From the effects alone; not yet measured in the code.
+- **Ema** (mages): Equip Coin +1 (8), Refined CF (11: coins cost 20% less RAP), CF Dmg +10/+20%, Absorb 30/50%.
+- **Sonova** (tanks): HP +20/30/50%, Phys Dmg taken −10/−20%, Refined Attack (12: attacks cost 20% less RAP).
+- **Amu** (fighters): Phys Dmg +10/+20%, Arms Master (5: wider critical zone on the timing bar).
+- **Kashis:** Jump +1 (3; the walkthrough says some maps need it), DEV +10/20/30%, Phys Evade.
+- **Gote:** EXP +10/20/30%, Counter 50% (11), Hawk's Eye (4: hidden items).
+- **Zeneth:** mostly luck, money and status-on-hit; the weakest list.
+- **Filler:** the many 10% steps (Luck +10%, Counter 10%, status 10%/hit), the break/guard skills, and the duplicates of a lower rank.
+- **Ranks 14–16 are unique equipment.** This is a strong motivator that the game hides.
+- **Elvilla and Vugtis** hold the best skills and are only reached through the rituals.
+
+## Ideas for the hack (to agree one at a time)
+
+1. **Show what's coming:** let Learn Skill and Change Deity show every rank's name and description, with unreached ranks dimmed instead of "?????".
+2. **Say what a deity does:** stat growth, coin slots, good/bad weapons; and why a deity can't be picked (opposed / gain a rank first).
+3. **Clearer descriptions,** starting with Aid (after finding what it does).
+4. **Later, rebalance:** merge the 10% steps, drop dead skills.
+
 ## Open questions
 
 - **What an "Aid" skill does.** The game only says "X grants divine protection". The walkthrough says "equipping lots of Aid will make your character much stronger", and suggests Ema's Aid for a Sonova unit that's weak to coins. Perhaps it gives that deity's elemental protection. Needs the code.
-- What the temple's Learn Skill and Change Deity screens show today (the whole list? only the next skill? any description of the deity?).
-- Where the skill table and its descriptions live (for a later patch).
+- Where the skill table, its names and descriptions live, and where the temple code writes the "?????" (for idea 1).
+- How a reached-but-not-learned skill looks in Learn Skill.
+- Whether the hidden deities appear in the list once unlocked (Leia worships Vugtis on this save).
