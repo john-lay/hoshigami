@@ -117,6 +117,50 @@ The temple menu is **Change Deity / Learn Skill / Status**. Both of the first tw
 - **Tool added the same day:** `ds.js watch <addr> x` sets an execution breakpoint (GDB Z0).
 - **Still free in SHOP.BIN after this:** `800de4b0`–`800de4bf` (16 bytes, the old "?????" description branch) and `800da52c` (16 bytes, the "??????????????" string). Both became unused with goal 10a.
 
+## What Aid does, and level-up stat growth (found 17 Dec 2026)
+
+- **Skill ids** (name table `8008caa0`, 12 bytes per id: name pointer, icon byte, …):
+  - 0–3 EXP+, 4–7 DEV+, 8–11 HP+, 12–15 Luck+, 16–18 Phys Evade+, 19–21 Phys Hit+, 22–24 CF Success+.
+  - 25–27 Phys Dmg+, 28–30 Phys Dmg−, 31–33 CF Dmg+, 34–36 CF Dmg−, 37–41 Counter, 42–45 Absorb, 46–48 Jump, 49–50 Equip Coin.
+  - 51–65 status on hit, 66–74 breaks, 75–88 guards, 89–91 money, 92 Arms Master, 93 Champion, 94 Life and Death, 95 Refined Attack, 96 Refined CF, 97 Hawk's Eye, 98 Firm Stance.
+  - **99–104 Aid** (Amu, Ema, Sonova, Zeneth, Gote, Kashis), 105 Lizard's Leg, 106 Bat's Wing; 107+ equipment.
+- **Rank tables:** `8008cfa4`, 16 ids per deity, deity order Amu, Ema, Sonova, Zeneth, Gote, Kashis, Elvilla, Vugtis.
+- **"Skill equipped"** is `80059874(unit, id)`: it looks through the 3 halfwords at unit +142. **"Learned"** is `8004cffc(unit+28, id)`.
+- **Skill descriptions** come from the skill-manual records: `80010ef8 + (id + 269) × 28`, where +4 is the manual name and +24 the description. A skill and its manual share one description.
+- **Unit stats:** +96 HP, +108 max HP, +110 STR, +112 SPI, +114 CON, +116 DEX, +118 AGL, +120 LUK. These match Sandy's Status screen.
+- **Level-up stat gain** (inside `8003c778`): for each stat k (0–5 = STR, SPI, CON, DEX, AGL, LUK), `8003d068(unit, s2, k)` runs.
+  - It reads the deity's grade for that stat from `8008c074` (6 bytes per deity; 0 = best).
+  - It rolls 0–15 against the odds at `8008c0a4`, which depend on the grade and a second argument.
+  - It then adds the gain from `8008c108`. Grades 0–1 give 2–5 points, grades 2–4 give 1–4. The average is about 3 for grade 0, about 1.75 for grade 3, and about 1.1 for grade 4.
+  - **Grades (STR, SPI, CON, DEX, AGL, LUK):**
+
+    | Deity | Grades |
+    |---|---|
+    | Amu | 0 3 1 3 2 2 |
+    | Ema | 3 0 4 2 1 1 |
+    | Sonova | 0 4 0 3 3 2 |
+    | Zeneth | 2 1 2 3 3 0 |
+    | Gote | 1 3 3 0 1 3 |
+    | Kashis | 2 2 3 1 0 2 |
+    | Elvilla | 1 0 2 1 1 1 |
+    | Vugtis | 0 1 0 2 2 1 |
+
+  - Each deity's grade-0 stats are its "own" stats: Sonova has two (STR and CON). The hidden deities are good at everything.
+- **Aid:** after the gains, `8003ca0c`–`8003cb48` adds **+1 to one stat for each equipped Aid** (up to 999):
+  - Amu's Aid → STR, Ema's → SPI, Sonova's → CON, Gote's → DEX, Kashis' → AGL, Zeneth's → LUK.
+  - Lizard's Leg (105) and Bat's Wing (106) each add +1 STR the same way.
+  - Nothing else uses ids 99–104, apart from the ritual checks (`80057a74`, `80057af0`, using "learned").
+  - So Aid speeds up one stat's growth by roughly 30–90%, for as long as it's equipped. That's why the walkthrough says "equipping lots of Aid will make your character much stronger".
+- **Tested 17 Dec 2026 (LV65 save, Fazz's battle turn):**
+  - I put Amu's Aid in Fazz's first skill slot (unit +142 = 99) and set his EXP to 99, then he used a Healing Fruit on himself.
+  - The execution breakpoint at `8003ca24` (the Amu's Aid +1) fired with s0 = Fazz. STR went 224 → 227.
+
+## Goal 10c: clearer descriptions (`patches/aid-describe.js`, 17 Dec 2026)
+
+- The six Aid descriptions now read "+1 extra STR at every level-up" (SPI, CON, LUK, DEX, AGL), in place of "X grants divine protection". Each has room for 31 characters; the change is in SLUS data.
+- Checked in the temple: Ema's Aid shows "+1 extra SPI at every level-up". Screenshot `aid-describe.png`.
+- Not changed yet: Lizard's Leg and Bat's Wing ("Necessary for ritual of …") don't mention their +1 STR.
+
 ## Which skills are worth having (assessment, 17 Dec 2026)
 
 From the effects alone; not yet measured in the code.
@@ -134,7 +178,7 @@ From the effects alone; not yet measured in the code.
 
 1. **Show what's coming:** let Learn Skill and Change Deity show every rank's name and description, with unreached ranks dimmed instead of "?????". **Built: goal 10a, below.**
 2. **Say what a deity does:** stat growth, coin slots, good/bad weapons; and why a deity can't be picked (opposed / gain a rank first). **The "why" part is built: goal 10b step 1, above.**
-3. **Clearer descriptions,** starting with Aid (after finding what it does).
+3. **Clearer descriptions,** starting with Aid (after finding what it does). **Aid built: goal 10c, above.**
 4. **Later, rebalance:** merge the 10% steps, drop dead skills.
 
 ## Temple code (SHOP.BIN, found 17 Dec 2026)
@@ -164,5 +208,4 @@ From the effects alone; not yet measured in the code.
 
 ## Open questions
 
-- **What an "Aid" skill does.** The game only says "X grants divine protection". The walkthrough says "equipping lots of Aid will make your character much stronger", and suggests Ema's Aid for a Sonova unit that's weak to coins. Perhaps it gives that deity's elemental protection. Needs the code.
 - Whether the hidden deities appear in the list once unlocked (Leia worships Vugtis on this save).
