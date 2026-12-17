@@ -21,7 +21,7 @@
 //   node tools/ds.js diff <a> <b> [c]  bytes that differ (with c: changed, then changed back)
 //   node tools/ds.js peek <addr> [len hex]   read RAM, e.g. peek 800ff82c 10
 //   node tools/ds.js poke <addr> <hex>       write RAM, e.g. poke 800ff82f 01
-//   node tools/ds.js watch <addr> <w|r|a> [len] [secs] [-- press steps]
+//   node tools/ds.js watch <addr> <w|r|a|x> [len] [secs] [-- press steps]   (x = execute)
 //       stop when the game writes/reads the address; prints where in the code
 //   node tools/ds.js trace <addr> <w|r|a> [len] [hits]  list every code location touching addr
 //   node tools/ds.js dis <addr> [count]      disassemble count instructions (default 32)
@@ -439,7 +439,7 @@ async function watch(args) {
   const steps = sep >= 0 ? args.slice(sep + 1) : [];
   const [addr, kind = "w", len = "1", timeout = "30"] = sep >= 0 ? args.slice(0, sep) : args;
   const a = parseAddr(addr);
-  if (!["w", "r", "a"].includes(kind)) { console.error("kind must be w, r or a"); process.exit(1); }
+  if (!["w", "r", "a", "x"].includes(kind)) { console.error("kind must be w, r, a or x"); process.exit(1); }
   await withGdb(async (g) => {
     await g.watch(kind, a, Number(len));
     const stopped = g.cont(Number(timeout) * 1000);

@@ -88,6 +88,35 @@ The temple menu is **Change Deity / Learn Skill / Status**. Both of the first tw
   - **Too soon after a change:** Fazz (Kashis, 0/100 DEV) couldn't pick anything, not even Sonova, which isn't opposed to Kashis. That fits the walkthrough's rule that you must gain a DEV rank after a change. The list didn't look greyed out for him.
 - The current deity is greyed out as well.
 
+## Goal 10b, step 1: why a deity can't be picked (`patches/deity-refuse.js`, 17 Dec 2026)
+
+- **The refusal rules** are in `800df98c` (SHOP.BIN), which fills the screen's "allowed" words at `s1 + 72 + deity*4` (screen struct `800fb250`):
+  - If the unit's flag 0x4000 is set (it changed deity and hasn't gained a DEV level since; a rank-up clears it, see exp.md), every deity is refused.
+  - Otherwise the six main deities come from the table at `800f6c70`, 8 bytes per current deity. The current deity and its two opposed deities are 0.
+  - Elvilla and Vugtis (bytes 6 and 7) also need the screen flags at +104 and two checks (`80057a74`, `80057af0`).
+- **Change Deity's deity list** is state 10 of the temple (handler `800dda80`). On Cross with "allowed" 0, it used to play sound 6 (`800ddbe8`) and do nothing else.
+- **The temple's states** run through the dispatcher `800e0854`, using the jump table `800da558` (101 entries; unused ones point to the exit `800e0998`). States: 1–6 menu, 10–12 Change Deity, 20–24 Learn Skill, 30, 99, 100.
+- **Pop-up window:** this is how "Learned X" is built (`800e03a8`).
+  - `w = 8005a97c(0)`, then set `w+12 = 1`, `w+36` = a line list `[line, 800da3a8 "\n"]`, `+16..+28 = 0`, `+116 = 0` and `+112` = screen +16 − 10.
+  - Then call `8005aa04(800cf450)`.
+  - A wait state calls `80057884()` (a button was pressed), then `8005b120(0)` (close).
+- **The patch:**
+  - `800ddbe8` jumps to a cave that plays the same sound and picks the reason. Flag 0x4000 gives "Gain a DEV level first."; the current deity (unit +100) gives "This is the current deity."; anything else gives "Opposed to the current deity."
+  - The cave then opens the window and switches to the new state 25 (jump table entry `800da5bc`).
+  - State 25 waits for a press, closes the window and returns to state 10.
+- **Space used:**
+  - Code: `800ebb50`–`800ebc0f` (48 words, full). These were two functions that nothing calls, branches to or points to in SHOP.BIN or SLUS. Execution breakpoints didn't fire while using Shop, Coin and Recruit.
+  - Texts: `800e51fc`–`800e5267` (108 bytes, full). This is the end of the unused "Sell what?" function; seal-describe.js uses its first 156 bytes.
+- **Tested in DuckStation (Aus temple, LV65 save):**
+  - Sandy (Amu) → Gote: "Opposed to the current deity."
+  - Sandy → Amu: "This is the current deity."
+  - Cross closes the pop-up, the list works as before, and Circle backs out.
+  - Sandy → Ema still shows the stat comparison, "Coins will be removed. Proceed?" and the change.
+  - Right after that change, Sandy → Zeneth (not opposed to Ema): "Gain a DEV level first."
+- Screenshots: `deity-refuse-opposed.png`, `deity-refuse-rank.png`.
+- **Tool added the same day:** `ds.js watch <addr> x` sets an execution breakpoint (GDB Z0).
+- **Still free in SHOP.BIN after this:** `800de4b0`–`800de4bf` (16 bytes, the old "?????" description branch) and `800da52c` (16 bytes, the "??????????????" string). Both became unused with goal 10a.
+
 ## Which skills are worth having (assessment, 17 Dec 2026)
 
 From the effects alone; not yet measured in the code.
@@ -104,7 +133,7 @@ From the effects alone; not yet measured in the code.
 ## Ideas for the hack (to agree one at a time)
 
 1. **Show what's coming:** let Learn Skill and Change Deity show every rank's name and description, with unreached ranks dimmed instead of "?????". **Built: goal 10a, below.**
-2. **Say what a deity does:** stat growth, coin slots, good/bad weapons; and why a deity can't be picked (opposed / gain a rank first).
+2. **Say what a deity does:** stat growth, coin slots, good/bad weapons; and why a deity can't be picked (opposed / gain a rank first). **The "why" part is built: goal 10b step 1, above.**
 3. **Clearer descriptions,** starting with Aid (after finding what it does).
 4. **Later, rebalance:** merge the 10% steps, drop dead skills.
 

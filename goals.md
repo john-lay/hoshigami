@@ -15,7 +15,7 @@ Agreed 28 Nov 2026. Supporting research: [hoshigami-pain-points.md](hoshigami-pa
 | 7. Shorter battles | **Added 3 Dec 2026** after the first play-test. 7a: party attacks do ×1.5 damage (preview shows it). 7b: story battles keep about 2/3 of their enemies (1,116 → 796); tested in Seitan Hills | User to play chapter 1–2 and judge both |
 | 8. Coin levelling easy to find | Agreed 15 Dec 2026 after the second play-test. **8a built and tested (15 Dec 2026):** in "2 seals" mode the empty Seal slots show the coin's level-up pair, dimmed. **8b built and tested (16 Dec 2026):** in the seal Buy list, the top line says which coins the highlighted seal helps level up. Next: 8c shopkeeper hint | User to try 8a and 8b together; then 8c |
 | 9. Stronger healing items | **Built and tested 16 Dec 2026** (user's request): Recover Seed / Healing Fruit / Nut of Vigor heal 100 / 200 / 600 HP (×2), and all four healing items cost half the RAP (20 / 20 / 30 / 40); the eight cure items cost half the RAP too (user, same day) | User to play and judge |
-| 10. Deities and skills easy to understand | Agreed 17 Dec 2026 (user wants it as clear and motivating as the FFT / Ogre Tactics job systems). **10a built and tested in DuckStation (17 Dec 2026):** at the temple, ranks not yet reached show their real name and description (greyed out, plain "S" icon) instead of "??????????????". Disc and EBOOT rebuilt 17 Dec 2026, 21:40 | User to try 10a on the Vita; then pick 10b (explain the deity / why it can't be picked) or 10c (clearer descriptions, starting with Aid) |
+| 10. Deities and skills easy to understand | Agreed 17 Dec 2026 (user wants it as clear and motivating as the FFT / Ogre Tactics job systems). **10a built and tested in DuckStation (17 Dec 2026):** at the temple, ranks not yet reached show their real name and description (greyed out, plain "S" icon) instead of "??????????????". **10b step 1 built and tested (17 Dec 2026):** Change Deity says why a deity can't be picked (opposed / current / gain a DEV level first) instead of only beeping. Disc and EBOOT rebuilt 17 Dec 2026, 22:34 | User to try 10a and 10b on the Vita; then 10b's deity info (stat growth, coin slots, weapons) or 10c (clearer descriptions, starting with Aid) |
 
 Details are under each goal below. How things work is in [docs/notes/](docs/notes/).
 
@@ -140,7 +140,9 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
 - **Added 17 Dec 2026:** the user switched deities but couldn't tell whether it matters, which deity teaches what, or which skills are worth having. Research, temple findings and ideas: [docs/notes/deities.md](docs/notes/deities.md).
 - One step at a time:
   - **10a. Show every rank (built and tested 17 Dec 2026).** `patches/skill-preview.js` (SHOP.BIN). Learn Skill and Change Deity show every rank's name and description. Ranks above the character's rank are greyed out with the plain "S" icon and can't be learned. Learning a reached skill works as before. Screenshots `skill-preview.png`, `skill-preview-equipment.png`.
-  - **10b. Explain the deity** (idea): the stat it grows, its coin slots and weapons; and a message when a deity can't be picked (opposed / gain a rank first).
+  - **10b. Explain the deity.**
+    - **Step 1, built and tested 17 Dec 2026:** `patches/deity-refuse.js`. When Change Deity refuses a deity, a pop-up now says why: "Opposed to the current deity.", "This is the current deity." or "Gain a DEV level first." The original only beeped. Screenshots `deity-refuse-opposed.png`, `deity-refuse-rank.png`.
+    - **Next (idea):** the stat the deity grows, its coin slots and its weapons. SHOP.BIN is nearly out of free space now (32 bytes left in two pieces), so this needs a new cave or a different place to show it.
   - **10c. Clearer descriptions** (idea), starting with what Aid does (needs the code).
   - **10d. Rebalance** (later): merge the 10% steps, drop dead skills.
 
@@ -183,7 +185,7 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
      - Descriptions on the engrave screen's seal list.
   4. **Temples and deity skills (NEXT, user 16 Dec 2026):** how to make them easier to find and understand (from the second play-test). **Started 17 Dec 2026:** the user has switched deities but can't tell whether switching matters, which deity teaches what, or which skills are worth it; they want it as clear and motivating as the job systems in FFT and Ogre Tactics. The full skill table and the hidden deity effects are in [docs/notes/deities.md](docs/notes/deities.md). Start by researching what the game shows and hides (pain-points doc sections 3–4, temple menus), then agree small steps.
   5. **Parked:** the same-element warning in the engrave preview (decided: preview; not a priority).
-- **Free space left:** SHOP.BIN `800e98a0` block 1 word, `800e5160` 27 words. The SLUS cave is full.
+- **Free space left:** SHOP.BIN `800e98a0` block 1 word; `800de4b0` 16 bytes and `800da52c` 16 bytes (freed by goal 10a). `800e5160` and `800ebb50` are now full (goal 10b). The SLUS cave is full.
 
 
 **Goals 1–6 built; goal 7 (shorter battles) built after the first play-test:** 7a party attacks ×1.5, 7b story battles keep about 2/3 of their enemies, 7c a blue/red line under each turn-order portrait. The full build is in `out/release/Hoshigami Reforged.cue` and the EBOOT at `out/pbp/PSP/GAME/HOSHIGAMI/EBOOT.PBP` (rebuilt 3 Dec 2026, 22:04; copy the `PSP` folder to the Vita). Rebuild with `node tools/make-disc.js` then `sh tools/make-eboot.sh`.

@@ -72,9 +72,9 @@ class Gdb {
     if (r !== "OK") throw new Error(`write failed: ${r}`);
   }
 
-  // kind: "w" write, "r" read, "a" access. len: 1, 2 or 4.
+  // kind: "w" write, "r" read, "a" access, "x" execute (breakpoint). len: 1, 2 or 4.
   async watch(kind, addr, len, on = true) {
-    const type = { w: 2, r: 3, a: 4 }[kind];
+    const type = { x: 0, w: 2, r: 3, a: 4 }[kind];
     const r = await this.send(`${on ? "Z" : "z"}${type},${addr.toString(16)},${len}`);
     if (r !== "OK") throw new Error(`watchpoint ${on ? "set" : "clear"} failed: ${r || "(not supported)"}`);
   }
