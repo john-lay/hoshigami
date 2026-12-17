@@ -165,14 +165,14 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
 - **Not tested in play yet:** all of the above on the Vita in a real chapter 2 run. That's the user's next play-test.
 - **Decided at wrap-up (user):** coins are good for now (8c and the small seal follow-ups are on hold). **Skills and deities are the next topic.**
 - **Next steps, in order:**
-  1. **Ask how 8a, 8b and goal 9 feel in play.** Did a coin get levelled before Fort Yugo? Is the dimmed text readable on the Vita? Is healing now too strong?
+  1. ~~Ask how 8a, 8b and goal 9 feel in play.~~ **Done 17 Dec 2026 (user):** the dimmed text looks good, all coins got levelled up, and everything listed above was verified in play.
   2. **8c, the shopkeeper hint** at the engraver: the result is previewed before anything is used; the coin must be ready or the seals do nothing; the two seals must be the same price.
   3. **Smaller follow-ups the user may want:**
      - Purity also levels up Cure coins (walkthrough, not yet checked), so its line could say so.
      - A price/potential note on the coin Buy list.
      - Partner seals for the boost lines (needs a second line).
      - Descriptions on the engrave screen's seal list.
-  4. **Temples and deity skills (NEXT, user 16 Dec 2026):** how to make them easier to find and understand (from the second play-test, not started). Start by researching what the game shows and hides (pain-points doc sections 3–4, temple menus), then agree small steps.
+  4. **Temples and deity skills (NEXT, user 16 Dec 2026):** how to make them easier to find and understand (from the second play-test). **Started 17 Dec 2026:** the user has switched deities but can't tell whether switching matters, which deity teaches what, or which skills are worth it; they want it as clear and motivating as the job systems in FFT and Ogre Tactics. The full skill table and the hidden deity effects are in [docs/notes/deities.md](docs/notes/deities.md). Start by researching what the game shows and hides (pain-points doc sections 3–4, temple menus), then agree small steps.
   5. **Parked:** the same-element warning in the engrave preview (decided: preview; not a priority).
 - **Free space left:** SHOP.BIN `800e98a0` block 1 word, `800e5160` 27 words. The SLUS cave is full.
 
