@@ -15,6 +15,7 @@ Agreed 28 Nov 2026. Supporting research: [hoshigami-pain-points.md](hoshigami-pa
 | 7. Shorter battles | **Added 3 Dec 2026** after the first play-test. 7a: party attacks do ×1.5 damage (preview shows it). 7b: story battles keep about 2/3 of their enemies (1,116 → 796); tested in Seitan Hills | User to play chapter 1–2 and judge both |
 | 8. Coin levelling easy to find | Agreed 15 Dec 2026 after the second play-test. **8a built and tested (15 Dec 2026):** in "2 seals" mode the empty Seal slots show the coin's level-up pair, dimmed. **8b built and tested (16 Dec 2026):** in the seal Buy list, the top line says which coins the highlighted seal helps level up. Next: 8c shopkeeper hint | User to try 8a and 8b together; then 8c |
 | 9. Stronger healing items | **Built and tested 16 Dec 2026** (user's request): Recover Seed / Healing Fruit / Nut of Vigor heal 100 / 200 / 600 HP (×2), and all four healing items cost half the RAP (20 / 20 / 30 / 40); the eight cure items cost half the RAP too (user, same day) | User to play and judge |
+| 10. Deities and skills easy to understand | Agreed 17 Dec 2026 (user wants it as clear and motivating as the FFT / Ogre Tactics job systems). **10a built and tested in DuckStation (17 Dec 2026):** at the temple, ranks not yet reached show their real name and description (greyed out, plain "S" icon) instead of "??????????????". Disc and EBOOT rebuilt 17 Dec 2026, 21:40 | User to try 10a on the Vita; then pick 10b (explain the deity / why it can't be picked) or 10c (clearer descriptions, starting with Aid) |
 
 Details are under each goal below. How things work is in [docs/notes/](docs/notes/).
 
@@ -134,6 +135,14 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
 - **Enemies don't use items** (checked first: the current item is set only by the player's item menu), so this helps only the player. See [docs/notes/items.md](docs/notes/items.md).
 - **Built and tested:** `patches/item-heal.js` (heal amounts, GAME.BIN; setting `HEAL_FACTOR`) and `patches/item-rap.js` (RAP cost byte and descriptions, SLUS; setting `RAP_DIVISOR`). In battle a Recover Seed healed 1 → 101 HP; the item shop shows "Restores 100 HP", Cost 20, and Nut of Vigor "Restores 600 HP", Cost 30 (screenshot `item-heal-shop.png`). **Cure items too (user, same day):** Antidote … Panacea cost half the RAP (40 → 20, 60 → 30, 80 → 40; item shop shows Antidote Cost 30, Eyedrop Cost 20).
 - **To watch:** with battle money ×2 too, healing may now be cheap enough to make Cure coins matter less.
+
+### 10. Make deities and skills easy to understand
+- **Added 17 Dec 2026:** the user switched deities but couldn't tell whether it matters, which deity teaches what, or which skills are worth having. Research, temple findings and ideas: [docs/notes/deities.md](docs/notes/deities.md).
+- One step at a time:
+  - **10a. Show every rank (built and tested 17 Dec 2026).** `patches/skill-preview.js` (SHOP.BIN). Learn Skill and Change Deity show every rank's name and description. Ranks above the character's rank are greyed out with the plain "S" icon and can't be learned. Learning a reached skill works as before. Screenshots `skill-preview.png`, `skill-preview-equipment.png`.
+  - **10b. Explain the deity** (idea): the stat it grows, its coin slots and weapons; and a message when a deity can't be picked (opposed / gain a rank first).
+  - **10c. Clearer descriptions** (idea), starting with what Aid does (needs the code).
+  - **10d. Rebalance** (later): merge the 10% steps, drop dead skills.
 
 ## Not goals for now
 

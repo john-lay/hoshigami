@@ -79,7 +79,7 @@ The temple menu is **Change Deity / Learn Skill / Status**. Both of the first tw
 - Ranks up to the character's rank show the skill's icon and name, with a one-line description at the top (for example "10% chance of weapon break/hit"; rank 16 Amu: "Sacred sword imbued with the strength of Amu.").
 - **Every rank above it is shown as "??????????????"**, and so is its description. So the player can't see what's coming, which is the main difference from FFT's job screens.
 - Aid's description is only "Amu grants divine protection".
-- On the LV65 save every reached skill was already learned (dimmed); not yet seen: how a reached-but-not-learned skill looks.
+- Every row is greyed out except the highlighted one. A skill you can learn now is the only kind that accepts Cross.
 
 **Change Deity:** pick a deity to see a **before → after comparison**: Attack, Defend, Hit, CF At, CF Df, Evade, Weight, Movement Cost (red = worse, blue = better), next to that deity's skill list (same "?????" hiding). Example, Sandy (Amu, a fist weapon) → Ema: Attack 172 → 114, Defend 123 → 90, CF At 114 → 172, CF Df 132 → 176.
 - **Not shown:** the stat the deity grows on level-up, its coin slots, its weapon good/bad list (only the effect on the current weapon shows up in the numbers), the matchups.
@@ -103,14 +103,37 @@ From the effects alone; not yet measured in the code.
 
 ## Ideas for the hack (to agree one at a time)
 
-1. **Show what's coming:** let Learn Skill and Change Deity show every rank's name and description, with unreached ranks dimmed instead of "?????".
+1. **Show what's coming:** let Learn Skill and Change Deity show every rank's name and description, with unreached ranks dimmed instead of "?????". **Built: goal 10a, below.**
 2. **Say what a deity does:** stat growth, coin slots, good/bad weapons; and why a deity can't be picked (opposed / gain a rank first).
 3. **Clearer descriptions,** starting with Aid (after finding what it does).
 4. **Later, rebalance:** merge the 10% steps, drop dead skills.
 
+## Temple code (SHOP.BIN, found 17 Dec 2026)
+
+- **List builder `800e01c4(screen, deity)`:** for each of the 16 ranks, it takes the skill id from `8008cfa4 + deity*16 + rank` (ids ≥ 107 are equipment). It then writes:
+  - the name pointer to `80095ea8`;
+  - the icon to `800fb548`;
+  - the type byte to `800fb538` (0 = skill, 1 = equipment);
+  - the enabled halfword to `800ce818` (0 = greyed out, can't be learned).
+- A learned skill (`8004cffc(unit+28, id)` returns 1) is disabled. A rank above the character's rank (unit +88 + deity) used to get type −1 and the name "??????????????" (message table `800f6c38`, entry 13 → `800da52c`).
+- Change Deity uses the same builder, so it shows the same list.
+- **List drawer:** SLUS `80043170`. Type 0 draws the skill icon, type 1 the equipment icon, anything else the generic "S" icon (sprite 73). Unselected rows draw greyed out; only the highlighted row is bright.
+- **Description box:** `800de30c`. Type 0 shows the skill text (`80010ef8` table, (id + 269) × 28 + 24, plus two special cases for ids 105 and 106). Type 1 shows the equipment text. Anything else shows "?????".
+- **Learning:** pressing Cross on a row with enabled = 0 does nothing. On an enabled row it asks "Proceed to learn this skill?", then shows "Learned X".
+- Unit rank bytes: Sandy's record has them at `800976c0` on the LV65 save (Amu, Ema, Sonova, Zeneth, Gote, Kashis).
+
+## Goal 10a: show every rank (`patches/skill-preview.js`, 17 Dec 2026)
+
+- Unreached ranks keep their real name and get type 2 (skill) or 3 (equipment). They stay disabled. The description box uses only bit 0 of the type.
+- An unreached rank therefore reads as **"S" icon + real name**, greyed out, and its real description shows when highlighted. A learned skill keeps its own icon.
+- **Tested in DuckStation (Aus temple, LV65 save, patched in RAM):**
+  - Fazz → Sonova (rank 3): ranks 4–16 show Decoin 10% … Sonova Vest, each with its description.
+  - Pressing Cross on an unreached rank does nothing.
+  - Change Deity (Sandy → Ema) shows the same list next to the stat comparison.
+  - With Sandy's Ema rank raised to 2, Absorb 10% could be learned as before ("Learned Absorb 10%"), and the list then showed it greyed out.
+- Screenshots: `skill-preview.png`, `skill-preview-equipment.png`.
+
 ## Open questions
 
 - **What an "Aid" skill does.** The game only says "X grants divine protection". The walkthrough says "equipping lots of Aid will make your character much stronger", and suggests Ema's Aid for a Sonova unit that's weak to coins. Perhaps it gives that deity's elemental protection. Needs the code.
-- Where the skill table, its names and descriptions live, and where the temple code writes the "?????" (for idea 1).
-- How a reached-but-not-learned skill looks in Learn Skill.
 - Whether the hidden deities appear in the list once unlocked (Leia worships Vugtis on this save).
