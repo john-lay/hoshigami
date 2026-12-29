@@ -32,6 +32,14 @@
 // pointer and the slot redraws. Slot 1 keeps "Not ready"; anything else (e.g. CPC / RC at
 // level 4 -> 5) falls back to "Not ready" too. The cave is now full (87 of 87 words).
 //
+// "1 seal" mode (29 Dec 2026): the empty Seal slot shows, dimmed, the seal to engrave next:
+// MCP short -> the coin's own level-1 seal (MCP +5, POT -2), RNG -> Ell Emblem (+1),
+// AOE -> Tys Emblem (+1 step), POT -> the coin's own level-4 seal (POT +5, checked in game),
+// potential -> "Low potential". A ready coin shows nothing there (the level-up takes two
+// seals). The code, ONESEAL, is in the engraving roll function that engrave-no-random.js
+// freed; the cave's "1 seal" branch now goes there. Seal names are read from the game's
+// item records (80010ef8 + 28 * ID, +4 = name) at run time.
+//
 // The cave is 800f2584, an 87-word function that nothing calls or points to (SHOP.BIN,
 // MAP.BIN, SLUS; the previous function ends right before it), and that never ran while
 // buying, selling and engraving (execution breakpoint, 15 Dec 2026).
@@ -53,6 +61,10 @@ const NOT_READY_TEXT = "Not ready";
 const NEEDS = 0x800da258 + 136828; // SHOP.BIN's slack: 800fb8d4-800fba57 (388 bytes)
 const NEEDS_BYTES = 388;
 const THRESHOLDS = 0x8008af7c; // per-element pointers to 8 bytes per level (SLUS)
+const { FREE } = require("./engrave-no-random.js");
+const ONESEAL = FREE[0].start, ONESEAL_WORDS = FREE[0].words; // 800e97f8, 42 words
+const SELDATA = FREE[1].start, SELDATA_BYTES = FREE[1].words * 4; // 800e9b98, 36 bytes
+const ITEMS = 0x80010ef8; // item records, 28 bytes each; +4 = name pointer (SLUS)
 
 // Names of the plain level-1 seals (item records 205 + 8 * element, +4 = name; SLUS data).
 const NAME = { Fire: 0x800949e0, Earth: 0x800949b0, Force: 0x80094980, Ice: 0x80094960,
@@ -90,6 +102,7 @@ const A = {
   sll: (rd, rt, sh) => Rt(0, "zero", rt, rd, sh),
   jr: (rs) => Rt(8, rs, "zero", "zero"),
   jal: (t) => ((3 << 26) | ((t >>> 2) & 0x03ffffff)) >>> 0,
+  j: (t) => ((2 << 26) | ((t >>> 2) & 0x03ffffff)) >>> 0,
   nop: () => 0,
 };
 const move = (rd, rs) => A.addu(rd, rs, "zero");
@@ -125,7 +138,7 @@ const program = (TABLE) => [
   A.addiu("at", "zero", -2),
   A.lui("t1", hi(AFTER_SLOT1)),
   A.addiu("t1", "t1", lo(AFTER_SLOT1)),
-  beq("v0", "at", "out"),               // "1 seal" mode: nothing
+  (pc) => I(4, "v0", "at", (ONESEAL - pc - 4) >> 2), // "1 seal" mode: ONESEAL
   A.addiu("t6", "zero", 0),             // slot 0
 
   "common",                             // t6 = slot, t1 = where to go on
@@ -288,6 +301,67 @@ D.MSGS = D.IDX + needsData.idx.length;
 const needsBlob = Buffer.concat([word(...assemble(NEEDS, needsProgram(D)).out), needsData.checks, needsData.idx, needsData.msgs]);
 if (needsBlob.length > NEEDS_BYTES) throw new Error(`seal-suggest: NEEDS is ${needsBlob.length} bytes, slack ${NEEDS_BYTES}`);
 
+// --- ONESEAL: "1 seal" mode, the seal to engrave next (t1 = where to go on, t6 = 0) ---
+const SEAL_ELEM = [2, 0, 1, 3, 4, 5]; // coin element (Force, Fire, Earth, Ice, Lightning, Wind) -> seal group
+const ELL_EMBLEM = 260, TYS_EMBLEM = 268, OWN_L1 = 205, OWN_L4 = 210; // item IDs (own: + 8 * group)
+const itemName = (id) => { const p = slus.readUInt32LE(slusAt(ITEMS + 28 * id + 4)); return slus.subarray(slusAt(p), slus.indexOf(0, slusAt(p))).toString("latin1"); };
+for (const [id, want] of [[ELL_EMBLEM, "Ell Emblem"], [TYS_EMBLEM, "Tys Emblem"], [OWN_L1, "Fire"], [OWN_L4, "Inferno"], [OWN_L4 + 8 * 2, "Impact"], [OWN_L4 + 8 * 3, "Glacier"]]) {
+  if (itemName(id) !== want) throw new Error(`seal-suggest: item ${id} is "${itemName(id)}", expected "${want}"`);
+}
+const SEL = [0, OWN_L1, ELL_EMBLEM, TYS_EMBLEM, OWN_L4]; // per check: potential, MCP, RNG, AOE, POT (0 = show the message)
+const selData = Buffer.alloc(16);
+SEL.forEach((id, k) => selData.writeUInt16LE(id, 2 * k));
+SEAL_ELEM.forEach((g, e) => { selData[10 + e] = g; });
+if (selData.length > SELDATA_BYTES) throw new Error("seal-suggest: ONESEAL data too big");
+const SEL_AT = SELDATA, ELEM_AT = SELDATA + 10;
+const onesealProgram = (HAVE) => [
+  A.lw("v0", 200, "s3"),                // coin picked?
+  move("a0", "s1"),
+  bltz("v0", "o_out"),
+  A.lbu("v1", 1, "s1"),                 // element
+  A.lbu("a2", 2, "s1"),                 // level - 1
+  A.sltiu("at", "v1", 6),
+  beq("at", "zero", "o_out"),           // not an elemental coin
+  A.sltiu("at", "a2", 4),
+  beq("at", "zero", "o_out"),           // level 5
+  A.addiu("t6", "zero", 1),             // (NEEDS: not the "Not ready" slot)
+  A.jal(IS_READY),                      // (keeps t6 and t9)
+  A.lui("t9", hi(NOT_READY)),
+  bne("v0", "zero", "o_out"),           // ready: the level-up takes two seals
+  A.addiu("t9", "t9", lo(NOT_READY)),
+  A.jal(NEEDS),                         // v0 = message, t0 = CHECKS + 2 * (check + 1)
+  move("a0", "s1"),
+  beq("v0", "t9", "o_show"),            // nothing found (e.g. CPC / RC): "Not ready"
+  move("a1", "v0"),
+  A.lui("at", hi(SEL_AT - 2 - D.CHECKS)),
+  A.addu("at", "at", "t0"),
+  A.lhu("t3", lo(SEL_AT - 2 - D.CHECKS), "at"), // seal ID for this check (0 = keep the message)
+  A.lbu("v1", 1, "s1"),                 // element
+  beq("t3", "zero", "o_show"),
+  A.sltiu("at", "t3", ELL_EMBLEM),
+  beq("at", "zero", "o_id"),            // an emblem: fixed ID
+  A.lui("at", hi(ELEM_AT)),
+  A.addu("at", "at", "v1"),
+  A.lbu("v1", lo(ELEM_AT), "at"),       // seal group
+  A.nop(),
+  A.sll("v1", "v1", 3),
+  A.addu("t3", "t3", "v1"),             // the coin's own seal
+  "o_id",
+  A.sll("at", "t3", 5),
+  A.sll("t4", "t3", 2),
+  A.subu("at", "at", "t4"),             // 28 * ID
+  A.lui("t4", hi(ITEMS + 4)),
+  A.addu("at", "at", "t4"),
+  A.lw("a1", lo(ITEMS + 4), "at"),      // its name
+  "o_show",
+  A.addiu("t6", "zero", 0),             // slot 0
+  A.j(HAVE),
+  A.addiu("t2", "zero", 0),
+  "o_out",
+  A.jr("t1"),
+  A.nop(),
+];
+
 const fs = require("fs");
 const orig = (() => {
   // The cave's original words, for the build's check (read from the extracted SHOP.BIN).
@@ -296,11 +370,16 @@ const orig = (() => {
   return word(...Array.from({ length: code.length }, (_, i) => b.readUInt32LE(CAVE - 0x800da258 + 4 * i)));
 })();
 
+const shopBytes = (addr, n) => Buffer.from(fs.readFileSync(require("path").join(__dirname, "..", "out", "disc", "SHOP.BIN")).subarray(addr - 0x800da258, addr - 0x800da258 + n));
+const shopWords = (addr, n) => shopBytes(addr, 4 * n);
+const oneseal = assemble(ONESEAL, onesealProgram(L.have)).out;
+if (oneseal.length > ONESEAL_WORDS) throw new Error(`seal-suggest: ONESEAL is ${oneseal.length} words, room ${ONESEAL_WORDS}`);
+
 module.exports = {
   name: "seal-suggest",
   file: "SHOP.BIN",
   base: 0x800da258,
-  requires: ["text-dim", "shop-size"],
+  requires: ["text-dim", "shop-size", "engrave-no-random"],
   patches: [
     {
       addr: BR_SLOT1, why: "engrave panel: empty first seal slot goes through the cave",
@@ -321,6 +400,16 @@ module.exports = {
       addr: NOT_READY, why: 'the dimmed "Not ready" text (old "??????????????" string, unused since goal 10a)',
       from: Buffer.from("??????????????\0\0", "latin1"),
       to: Buffer.concat([Buffer.from(NOT_READY_TEXT, "latin1"), Buffer.alloc(16 - NOT_READY_TEXT.length)]),
+    },
+    {
+      addr: ONESEAL, why: '"1 seal" mode: the seal to engrave next (in the freed engraving roll function)',
+      from: shopWords(ONESEAL, oneseal.length),
+      to: word(...oneseal),
+    },
+    {
+      addr: SELDATA, why: '"1 seal" mode: seal ID per check, seal group per element',
+      from: shopBytes(SELDATA, selData.length),
+      to: selData,
     },
     {
       addr: NEEDS, slack: true, why: "what the coin is missing (goal 8d step 3): code, checks and messages",
