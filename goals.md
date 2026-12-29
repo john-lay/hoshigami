@@ -165,7 +165,22 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
   - a PSP/Vita EBOOT for the user's own personal build only (it contains the whole game, so it's never shared)
 - It's built one small step at a time: build a piece, play it, adjust, then the next.
 
-## Next (updated end of 17 Dec 2026)
+## Next (updated end of 29 Dec 2026)
+
+### Status at the end of 29 Dec 2026
+- **Third play-test (user, Fort Sappharl):** a tough fight with no level 3 coins. Same-element seals and then the "opposing" pair were tried several times and nothing levelled up: the game hides which stat is short, and the pair does nothing on an unready coin. This led to goal 8d.
+- **Built and tested in DuckStation this session** (fresh boot, LV65 save; disc and EBOOT rebuilt 19:35; the EBOOT boots in DuckStation; copy the `PSP` folder to the Vita):
+  - **8d** (`seal-suggest.js`): in "2 seals" mode an unready coin shows "Not ready" / "Needs RNG 6" (or AOE, POT, MCP, "Low potential") instead of the pair; in "1 seal" mode the slot shows the seal that raises the missing stat (Ell Emblem, Tys Emblem, the coin's own level-1 or level-4 seal).
+  - **New space:** `shop-size.js` makes SHOP.BIN load its whole last sector (388 bytes at `800fb8d4`; checked with every shop screen); `engrave-no-random.js` shrinks the roll function to "clear the flag" (51 words). `build.js` gained `slack: true` and raw-sector (`sectors: true`) patches.
+- **Also this session:** README (features, screenshots, build steps) and two screenshots retaken with the turn-bar lines; the repo is on GitHub (push only with the user's explicit OK).
+- **Not tested on the Vita yet:** 8d (and 10a–10c, if not played since 17 Dec).
+- **Testing:** save states from before 29 Dec keep SHOP.BIN's old size; use `lardellue_map`, `engrave_needs` or `engrave_oneseal`, or boot fresh. After changing an existing cave, restart DuckStation (`--ram` skips patches whose RAM holds neither version).
+- **Space now:** SHOP.BIN has 50 bytes left in the slack (`800fba26`–`800fba57`), 20 at `800e9ba8`, 16 at `800de4b0`. Bigger options for 10b: unused SLUS library functions (52 static candidates, need breakpoint tests across the game) or MAP.BIN / GAME.BIN slack (1,848 / 668 bytes, memory past their ends not checked).
+- **Next steps, in order:**
+  1. **Ask how 8d feels on the Vita** at Fort Sappharl: do "Not ready / Needs …" and the "1 seal" suggestion make levelling a coin clear? Did the coins reach level 3?
+  2. **Ask how 10a–10c feel on the Vita**, if not covered yet (see 17 Dec below).
+  3. **Rest of 10b: deity info** (growth, coin slots, weapons), once space is found (see "Space now").
+  4. Still open: 8c (shopkeeper hint), more of 10c, 10d rebalance.
 
 ### Status at the end of 17 Dec 2026
 - **Play-test result (user):** 8a, 8b and goal 9 verified on the Vita. The dimmed seal text is readable, and every coin got levelled up.
