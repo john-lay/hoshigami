@@ -19,3 +19,6 @@ states/
 # PSXPackager (downloaded EBOOT builder)
 tools/psxpackager/
 tools/psxpackager-1.6.3/
+
+# Python bytecode
+__pycache__/
