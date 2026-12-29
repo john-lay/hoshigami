@@ -13,7 +13,7 @@ A fan patch for *Hoshigami: Ruining Blue Earth* (PlayStation, US version, SLUS-0
 - **Fewer presses:** Navigation is off by default, there's no Move / Cancel or Use Item / Cancel box, and the menu opens on End once RAP is spent.
 - **Coins:** shop coins start with 2 casts, two-seal engraving is never random, MCP shows the coin's potential, and the Temple of Earth's hidden coin is the Forbidden coin Galema.
 - **Rare seals:** sold in shops in stages from chapter 3, and given as rewards by seven chapter 2–3 story battles before that.
-- **Seals explained:** the engrave screen suggests the pair that levels a coin up, and the shop says what each seal does.
+- **Seals explained:** the engrave screen suggests the pair that levels a coin up (or says the coin isn't ready yet), and the shop says what each seal does.
 - **Deities explained:** the temple shows every rank's skill, says why a deity can't be picked, and says what Aid does.
 - **Tutorial updated:** the coin pages explain potential, casts and engraving, and the Tower of Trial page no longer says rare seals can't be bought.
 - **Also:** double battle money; healing items heal twice as much, and healing and cure items cost half the RAP; and a REFORGED subtitle on the title screen.

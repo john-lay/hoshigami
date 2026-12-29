@@ -17,6 +17,12 @@
 // go to the cave, which draws the suggestion and jumps on to where the branch went.
 // Text is dimmed through record +16 (patches/text-dim.js).
 //
+// Step 1 towards "say what's missing": if the coin isn't ready to level up (the game's own
+// check, 800e8f5c(coin), which only reads the coin and the threshold table 8008af7c), both
+// empty slots show "Not ready" instead of the pair, because the pair would change nothing
+// and the seals would be wasted. The text is in 800da52c (16 bytes, the old "??????????????"
+// string that goal 10a stopped using). The cave now holds 86 of its 87 words.
+//
 // The cave is 800f2584, an 87-word function that nothing calls or points to (SHOP.BIN,
 // MAP.BIN, SLUS; the previous function ends right before it), and that never ran while
 // buying, selling and engraving (execution breakpoint, 15 Dec 2026).
@@ -32,6 +38,9 @@ const BR_SLOT1 = 0x800ea1ac, BR_SLOT2 = 0x800ea3e8;
 const AFTER_SLOT1 = 0x800ea30c, AFTER_SLOT2 = 0x800ea4e0;
 const DRAW_TEXT = 0x8005a0f0;
 const SEAL_NAMES = 0x80095ea8; // name pointer of each seal in the shown list
+const IS_READY = 0x800e8f5c; // the game's level-up check: v0 = 1 if the coin meets the thresholds
+const NOT_READY = 0x800da52c; // 16 bytes, the old "??????????????" string (unused since goal 10a)
+const NOT_READY_TEXT = "Not ready";
 
 // Names of the plain level-1 seals (item records 205 + 8 * element, +4 = name; SLUS data).
 const NAME = { Fire: 0x800949e0, Earth: 0x800949b0, Force: 0x80094980, Ice: 0x80094960,
@@ -48,7 +57,7 @@ const PAIR = [
 
 // --- tiny MIPS encoder (as in turn-bar-sides.js) ---
 const R = { zero: 0, at: 1, v0: 2, v1: 3, a0: 4, a1: 5, a2: 6, a3: 7, t0: 8, t1: 9, t2: 10, t3: 11,
-  t4: 12, t5: 13, s0: 16, s1: 17, s3: 19, s4: 20, sp: 29, ra: 31 };
+  t4: 12, t5: 13, t6: 14, s0: 16, s1: 17, s3: 19, s4: 20, sp: 29, ra: 31 };
 const I = (op, rs, rt, imm) => ((op << 26) | (R[rs] << 21) | (R[rt] << 16) | (imm & 0xffff)) >>> 0;
 const Rt = (fn, rs, rt, rd, sh = 0) => ((R[rs] << 21) | (R[rt] << 16) | (R[rd] << 11) | (sh << 6) | fn) >>> 0;
 const A = {
@@ -93,42 +102,41 @@ function assemble(start, lines) {
 
 // Label addresses depend only on instruction counts, so a first pass finds TABLE.
 const program = (TABLE) => [
+  "S2",                                 // second slot empty (-1)
+  A.addiu("t6", "zero", 1),             // slot 1
+  A.lui("t1", hi(AFTER_SLOT2)),
+  beq("zero", "zero", "common"),
+  A.addiu("t1", "t1", lo(AFTER_SLOT2)),
+
   "S1",                                 // first slot empty
   A.lw("v0", 212, "s3"),
   A.addiu("at", "zero", -2),
-  beq("v0", "at", "back1"),             // "1 seal" mode: nothing
-  A.addiu("t0", "zero", 0),             // slot 0
-  A.lui("t1", hi(AFTER_SLOT1)),
-  beq("zero", "zero", "common"),
-  A.addiu("t1", "t1", lo(AFTER_SLOT1)),
-  "back1",
   A.lui("t1", hi(AFTER_SLOT1)),
   A.addiu("t1", "t1", lo(AFTER_SLOT1)),
-  A.jr("t1"),
-  A.nop(),
+  beq("v0", "at", "out"),               // "1 seal" mode: nothing
+  A.addiu("t6", "zero", 0),             // slot 0
 
-  "S2",                                 // second slot empty (-1)
-  A.addiu("t0", "zero", 1),             // slot 1
-  A.lui("t1", hi(AFTER_SLOT2)),
-  A.addiu("t1", "t1", lo(AFTER_SLOT2)),
-
-  "common",                             // t0 = slot, t1 = where to go on
+  "common",                             // t6 = slot, t1 = where to go on
   A.lw("v0", 200, "s3"),                // coin picked?
-  A.nop(),
+  move("a0", "s1"),                     // (for the ready check)
   bltz("v0", "out"),
-  A.nop(),
   A.lbu("v1", 1, "s1"),                 // element
   A.lbu("a2", 2, "s1"),                 // level - 1
   A.sltiu("at", "v1", 6),
   beq("at", "zero", "out"),             // not an elemental coin
   A.sltiu("at", "a2", 4),
   beq("at", "zero", "out"),             // level 5: nothing above it
-  A.sll("v1", "v1", 3),
+  A.sll("t2", "t6", 2),                 // slot * 4 (the check keeps t2)
+  A.jal(IS_READY),                      // ready to level up? (uses a0-a3, v0, v1, t0)
+  A.nop(),
+  beq("v0", "zero", "notready"),
+  A.lbu("v1", 1, "s1"),                 // element again
   A.lui("a0", hi(TABLE)),
+  A.sll("v1", "v1", 3),
   A.addu("a0", "a0", "v1"),
   A.lw("a2", lo(TABLE), "a0"),          // seal A's name
   A.lw("a3", lo(TABLE + 4), "a0"),      // seal B's name
-  beq("t0", "zero", "have"),
+  beq("t6", "zero", "have"),
   move("a1", "a2"),                     // first slot: A
   A.lw("v0", 208, "s3"),                // second slot: B, or A if the first holds B
   A.lui("at", hi(SEAL_NAMES)),
@@ -140,11 +148,10 @@ const program = (TABLE) => [
   A.nop(),
   move("a1", "a2"),
 
-  "have",                               // a1 = name to show
-  A.sll("t2", "t0", 2),
+  "have",                               // a1 = name to show, t2 = slot * 4
   A.addu("t2", "t2", "s3"),
   A.lw("v0", 192, "t2"),                // this slot's text record
-  A.subu("t4", "zero", "t0"),           // 0 or -1
+  A.subu("t4", "zero", "t6"),           // 0 or -1
   A.sll("a0", "v0", 2),
   A.addu("a0", "a0", "v0"),
   A.sll("a0", "a0", 2),
@@ -171,6 +178,11 @@ const program = (TABLE) => [
   move("s0", "t1"),                     // s0 is free here; keeps t1 across the call
   A.jr("s0"),
   A.nop(),
+
+  "notready",                           // not ready: the pair would be wasted
+  A.lui("a1", hi(NOT_READY)),
+  beq("zero", "zero", "have"),
+  A.addiu("a1", "a1", lo(NOT_READY)),
 
   "out",
   A.jr("t1"),
@@ -215,6 +227,11 @@ module.exports = {
       addr: CAVE, why: "cave (unused function): draw the suggested seal, dimmed",
       from: orig,
       to: word(...code),
+    },
+    {
+      addr: NOT_READY, why: 'the dimmed "Not ready" text (old "??????????????" string, unused since goal 10a)',
+      from: Buffer.from("??????????????\0\0", "latin1"),
+      to: Buffer.concat([Buffer.from(NOT_READY_TEXT, "latin1"), Buffer.alloc(16 - NOT_READY_TEXT.length)]),
     },
   ],
 };
