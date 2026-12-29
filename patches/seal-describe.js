@@ -28,7 +28,7 @@
 //
 // The space (strings that don't fit go to REGION2, see below): 800e98a0-800e9b94 (190 words) is the engraving's "unexpected result" code, which
 // runs only when the random flag (shop +256) is set. patches/engrave-no-random.js stopped that
-// flag being set; this patch also makes the branch over it unconditional (800e9898), so the
+// flag being set, and (29 Dec 2026) makes the roll function return straight away, so the
 // block can never run. Nothing else in SHOP.BIN branches, jumps or points into it.
 
 const { word } = require("../tools/patchlib.js");
@@ -38,7 +38,6 @@ const REGION = 0x800e98a0, REGION_WORDS = 190;
 // nothing calls or points to it, and an execution breakpoint never hit while using Sell
 // (16 Dec 2026). The previous function ends right before it (jr ra at 800e5158).
 const REGION2 = 0x800e5160, REGION2_WORDS = 66;
-const SKIP_BRANCH = 0x800e9898; // beq v0, zero, 800e9b98 (flag clear: skip the random result)
 const HOOK = 0x800e3574;        // jal 800e5268 in the seal Buy list handler
 const PROMPT = 0x800e5268;      // sets and draws "Which would you like to buy?"
 const PROMPT_AFTER_STRING = 0x800e52cc; // sw a2, 4(v0): store the string, then the rest
@@ -212,11 +211,6 @@ module.exports = {
   base: 0x800da258,
   requires: ["engrave-no-random"],
   patches: [
-    {
-      addr: SKIP_BRANCH, why: "engraving: always skip the 'unexpected result' code (its flag is never set)",
-      from: word(0x104000bf), // beq v0, zero, 800e9b98
-      to: word(0x100000bf),   // beq zero, zero, 800e9b98
-    },
     {
       addr: HOOK, why: "seal Buy list: the prompt line goes through DESC",
       from: word(A.jal(PROMPT)),

@@ -125,7 +125,7 @@ A battle pays a few thousand money (about 500 per kill, see [money.md](money.md)
 - **`a2` is a menu cursor:** the word at +1048 of a menu object at `800c41c0` + n × 1180 (n = caller's s3 +104), loaded at `800e7c88`. It was 0 in all 279 calls during the tests.
 - **Answered later the same day:** it's the "How many at a time? 1 seal / 2 seals" choice at the start of Engrave. The roll runs only for 2 seals.
 - The result is decided at `800e2868` (`lw v1, 256(s1)`); the flag is also read each frame at `800e2a40` and at `800e2acc`.
-- **`patches/engrave-no-random.js`** (`800e988c` → `sw zero`) stops the random result if the roll ever runs. Tested on the two-seal path with a forced lucky roll (see "Two-seal engraving and the random result").
+- **`patches/engrave-no-random.js`** (`800e988c` → `sw zero`) stops the random result if the roll ever runs. **Changed 29 Dec 2026:** the roll function `800e97ec` now only clears the flag (`sw zero, 256(a0); jr ra`); its only caller (`800e8030`) ignores the return value. That frees `800e97f8`–`800e989f` (42 words) and `800e9b98`–`800e9bbb` (9 words) for code (`FREE` in the patch). It no longer calls rand(), so later random numbers shift slightly. Tested: two-seal Gruned + Fire + Ice previewed and engraved, "It turned out as expected." Tested on the two-seal path with a forced lucky roll (see "Two-seal engraving and the random result").
 
 ### What the random result does, and Forbidden coins (checked 28 Nov 2026)
 
