@@ -21,7 +21,16 @@
 // check, 800e8f5c(coin), which only reads the coin and the threshold table 8008af7c), both
 // empty slots show "Not ready" instead of the pair, because the pair would change nothing
 // and the seals would be wasted. The text is in 800da52c (16 bytes, the old "??????????????"
-// string that goal 10a stopped using). The cave now holds 86 of its 87 words.
+// string that goal 10a stopped using).
+//
+// Step 3 (goal 8d): the second slot says which stat is short, e.g. "Needs AOE 5". The cave
+// calls NEEDS(coin), a routine in SHOP.BIN's last-sector slack (800fb8d4, loaded since
+// patches/shop-size.js). It walks the game's own checks in the game's order (potential, MCP,
+// RNG, AOE, POT) against the elemental threshold table (8008aea4, shared by all six
+// elements) and returns the message for the first one that fails. The messages are built
+// here from that table, one string per (check, level), so a change of message is a change of
+// pointer and the slot redraws. Slot 1 keeps "Not ready"; anything else (e.g. CPC / RC at
+// level 4 -> 5) falls back to "Not ready" too. The cave is now full (87 of 87 words).
 //
 // The cave is 800f2584, an 87-word function that nothing calls or points to (SHOP.BIN,
 // MAP.BIN, SLUS; the previous function ends right before it), and that never ran while
@@ -41,6 +50,9 @@ const SEAL_NAMES = 0x80095ea8; // name pointer of each seal in the shown list
 const IS_READY = 0x800e8f5c; // the game's level-up check: v0 = 1 if the coin meets the thresholds
 const NOT_READY = 0x800da52c; // 16 bytes, the old "??????????????" string (unused since goal 10a)
 const NOT_READY_TEXT = "Not ready";
+const NEEDS = 0x800da258 + 136828; // SHOP.BIN's slack: 800fb8d4-800fba57 (388 bytes)
+const NEEDS_BYTES = 388;
+const THRESHOLDS = 0x8008af7c; // per-element pointers to 8 bytes per level (SLUS)
 
 // Names of the plain level-1 seals (item records 205 + 8 * element, +4 = name; SLUS data).
 const NAME = { Fire: 0x800949e0, Earth: 0x800949b0, Force: 0x80094980, Ice: 0x80094960,
@@ -57,7 +69,7 @@ const PAIR = [
 
 // --- tiny MIPS encoder (as in turn-bar-sides.js) ---
 const R = { zero: 0, at: 1, v0: 2, v1: 3, a0: 4, a1: 5, a2: 6, a3: 7, t0: 8, t1: 9, t2: 10, t3: 11,
-  t4: 12, t5: 13, t6: 14, s0: 16, s1: 17, s3: 19, s4: 20, sp: 29, ra: 31 };
+  t4: 12, t5: 13, t6: 14, t7: 15, s0: 16, s1: 17, s3: 19, s4: 20, t8: 24, t9: 25, sp: 29, ra: 31 };
 const I = (op, rs, rt, imm) => ((op << 26) | (R[rs] << 21) | (R[rt] << 16) | (imm & 0xffff)) >>> 0;
 const Rt = (fn, rs, rt, rd, sh = 0) => ((R[rs] << 21) | (R[rt] << 16) | (R[rd] << 11) | (sh << 6) | fn) >>> 0;
 const A = {
@@ -180,9 +192,10 @@ const program = (TABLE) => [
   A.nop(),
 
   "notready",                           // not ready: the pair would be wasted
-  A.lui("a1", hi(NOT_READY)),
+  A.jal(NEEDS),                         // a1 = "Not ready" (slot 1) or what's missing (slot 2)
+  move("a0", "s1"),
   beq("zero", "zero", "have"),
-  A.addiu("a1", "a1", lo(NOT_READY)),
+  move("a1", "v0"),
 
   "out",
   A.jr("t1"),
@@ -199,6 +212,82 @@ if (code.length > CAVE_WORDS) throw new Error(`cave overflow: ${code.length} wor
 const L = pass.labels;
 
 const branchTo = (op, rs, rt, from, to) => I(op, rs, rt, (to - from - 4) >> 2);
+// --- NEEDS(a0 = coin): what the coin is missing (goal 8d step 3), in the slack ---
+// Keeps t1, t2, t6 and the s registers for the cave; uses a3, v0, at, t0, t3-t5, t7, t8.
+const slus = require("fs").readFileSync(require("path").join(__dirname, "..", "out", "disc", "SLUS_013.75"));
+const slusAt = (a) => a - 0x80010000 + 0x800;
+const thrPtr = slus.readUInt32LE(slusAt(THRESHOLDS));
+for (let e = 1; e < 6; e++) {
+  if (slus.readUInt32LE(slusAt(THRESHOLDS + 4 * e)) !== thrPtr) throw new Error("seal-suggest: elemental threshold tables differ");
+}
+// The game's checks for levels 1-4 (8 bytes per level: potential, MCP, CPC, RC, RNG, AOE, SR, POT).
+const CHECKS = [ // [coin byte, table byte, message]
+  [3, 0, () => "Low potential"],
+  [4, 1, (v) => `Needs MCP ${v}`],
+  [8, 4, (v) => `Needs RNG ${v}`],
+  [9, 5, (v) => `Needs AOE ${[1, 5, 13, 25][v]}`],
+  [11, 7, (v) => `Needs POT ${v}`],
+];
+const msgs = [], msgIndex = [];
+for (const [, t, text] of CHECKS) {
+  for (let level = 0; level < 4; level++) {
+    const m = text(slus[slusAt(thrPtr + 8 * level + t)]);
+    if (m.length > 13) throw new Error(`seal-suggest: "${m}" is longer than a seal name`);
+    let i = msgs.indexOf(m);
+    if (i < 0) { msgs.push(m); i = msgs.length - 1; }
+    msgIndex.push(i);
+  }
+}
+const needsProgram = (D) => [
+  A.lui("v0", hi(NOT_READY)),
+  beq("t6", "zero", "nret"),            // first slot: "Not ready"
+  A.addiu("v0", "v0", lo(NOT_READY)),
+  A.lbu("t8", 2, "a0"),                 // level - 1 (0-3)
+  A.lui("t0", hi(D.CHECKS)),
+  A.addiu("t0", "t0", lo(D.CHECKS)),
+  A.sll("a3", "t8", 3),
+  A.lui("at", hi(thrPtr)),
+  A.addu("a3", "a3", "at"),
+  A.addiu("a3", "a3", lo(thrPtr)),      // a3 = this level's thresholds
+  "nloop",
+  A.lbu("t3", 0, "t0"),                 // coin byte (0xff = end)
+  A.lbu("t4", 1, "t0"),                 // table byte
+  A.sltiu("at", "t3", 16),
+  beq("at", "zero", "nret"),            // none failed (e.g. CPC / RC): "Not ready"
+  A.addu("t5", "a0", "t3"),
+  A.lbu("t5", 0, "t5"),                 // coin's value
+  A.addu("t7", "a3", "t4"),
+  A.lbu("t7", 0, "t7"),                 // threshold
+  A.addiu("t0", "t0", 2),
+  A.sltu("at", "t5", "t7"),
+  beq("at", "zero", "nloop"),           // this one is met
+  A.addiu("t8", "t8", 4),               // message index + 4
+  A.lui("at", hi(D.IDX - 4)),
+  A.addu("at", "at", "t8"),
+  A.lbu("t3", lo(D.IDX - 4), "at"),     // message offset
+  A.lui("v0", hi(D.MSGS)),
+  A.addiu("v0", "v0", lo(D.MSGS)),
+  A.jr("ra"),
+  A.addu("v0", "v0", "t3"),
+  "nret",
+  A.jr("ra"),
+  A.nop(),
+];
+const needsData = (() => {
+  const checks = Buffer.from([...CHECKS.flatMap(([c, t]) => [c, t]), 0xff, 0]);
+  const parts = [], offs = [];
+  let o = 0;
+  for (const m of msgs) { offs.push(o); const b = Buffer.from(m + "\0", "latin1"); parts.push(b); o += b.length; }
+  if (o > 255) throw new Error("seal-suggest: messages need more than 255 bytes");
+  return { checks, idx: Buffer.from(msgIndex.map((i) => offs[i])), msgs: Buffer.concat(parts) };
+})();
+const needsLen = assemble(NEEDS, needsProgram({ CHECKS: NEEDS, IDX: NEEDS, MSGS: NEEDS })).out.length * 4;
+const D = { CHECKS: NEEDS + needsLen };
+D.IDX = D.CHECKS + needsData.checks.length;
+D.MSGS = D.IDX + needsData.idx.length;
+const needsBlob = Buffer.concat([word(...assemble(NEEDS, needsProgram(D)).out), needsData.checks, needsData.idx, needsData.msgs]);
+if (needsBlob.length > NEEDS_BYTES) throw new Error(`seal-suggest: NEEDS is ${needsBlob.length} bytes, slack ${NEEDS_BYTES}`);
+
 const fs = require("fs");
 const orig = (() => {
   // The cave's original words, for the build's check (read from the extracted SHOP.BIN).
@@ -211,7 +300,7 @@ module.exports = {
   name: "seal-suggest",
   file: "SHOP.BIN",
   base: 0x800da258,
-  requires: ["text-dim"],
+  requires: ["text-dim", "shop-size"],
   patches: [
     {
       addr: BR_SLOT1, why: "engrave panel: empty first seal slot goes through the cave",
@@ -232,6 +321,11 @@ module.exports = {
       addr: NOT_READY, why: 'the dimmed "Not ready" text (old "??????????????" string, unused since goal 10a)',
       from: Buffer.from("??????????????\0\0", "latin1"),
       to: Buffer.concat([Buffer.from(NOT_READY_TEXT, "latin1"), Buffer.alloc(16 - NOT_READY_TEXT.length)]),
+    },
+    {
+      addr: NEEDS, slack: true, why: "what the coin is missing (goal 8d step 3): code, checks and messages",
+      from: Buffer.alloc(needsBlob.length),
+      to: needsBlob,
     },
   ],
 };
