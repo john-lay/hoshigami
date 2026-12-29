@@ -6,14 +6,17 @@ A fan patch for *Hoshigami: Ruining Blue Earth* (PlayStation, US version, SLUS-0
 
 ## What it changes
 
-- **No grinding:** EXP and DEV ×2, leftover EXP carries over, characters behind the party catch up, and enemies scale to the party's average level.
+- **No grinding:** EXP and DEV ×2 with leftovers carried over, a catch-up bonus for characters behind the party, at least 10 base EXP even against lower-level enemies, and enemies that scale to the party's average level (never more than 2 above).
 - **Shorter battles:** party attacks do ×1.5 damage, and story battles have about a third fewer enemies.
+- **Clearer turn order:** a thin line under each portrait in the turn bar, blue for your party and red for enemies.
 - **Permadeath switch:** a new Settings row, off by default, so fallen characters come back after the battle.
 - **Fewer presses:** Navigation is off by default, there's no Move / Cancel or Use Item / Cancel box, and the menu opens on End once RAP is spent.
-- **Coins:** shop coins start with 2 casts, two-seal engraving is never random, MCP shows the coin's potential, and rare seals are sold from chapter 3.
+- **Coins:** shop coins start with 2 casts, two-seal engraving is never random, MCP shows the coin's potential, and the Temple of Earth's hidden coin is the Forbidden coin Galema.
+- **Rare seals:** sold in shops in stages from chapter 3, and given as rewards by seven chapter 2–3 story battles before that.
 - **Seals explained:** the engrave screen suggests the pair that levels a coin up, and the shop says what each seal does.
 - **Deities explained:** the temple shows every rank's skill, says why a deity can't be picked, and says what Aid does.
-- **Also:** double battle money, and healing items heal twice as much for half the RAP.
+- **Tutorial updated:** the coin pages explain potential, casts and engraving, and the Tower of Trial page no longer says rare seals can't be bought.
+- **Also:** double battle money; healing items heal twice as much, and healing and cure items cost half the RAP; and a REFORGED subtitle on the title screen.
 
 ![Suggested seals on the engrave screen](screenshots/seal-suggest.png)
 
