@@ -1,6 +1,6 @@
 # Hoshigami: Reforged
 
-A fan patch for *Hoshigami: Ruining Blue Earth* (PlayStation, US version, SLUS-01375). It keeps the game and its challenge but cuts out the grinding and the extra menu presses, and it explains what the game used to hide.
+A fan patch for *Hoshigami: Ruining Blue Earth* (PlayStation, US version, SLUS-01375) that aims to let you play the whole story without ever entering the Towers of Trial: the hack is meant to remove the need to grind there, and the shops sell the key rare seals. It keeps the game and its challenge, cuts out extra menu presses, and explains what the game used to hide.
 
 ![The title screen, with REFORGED under the logo](screenshots/title-reforged.png)
 
