@@ -31,6 +31,15 @@ node tools/build.js --ram     # also write the patches into the running game
 - **Which file a patch targets:** `MAP.BIN` (Settings menu and world map), `GAME.BIN` (battle) and `SHOP.BIN` (shops) all load at `0x800da258`. Data files (`TITLE.D`, `STG.DAT`, `TU/*.CAT`) aren't loaded at a fixed address: their patches use base `0x80000000` (address = file offset + base) and `ram: false`, so `--ram` skips them. The main program `SLUS_013.75` is loaded at `0x80010000` after a 0x800-byte header. Both are mapped one-to-one, so RAM address − base = file offset.
 - **Save states hold RAM, code included.** After rebuilding, either boot fresh, or load a state and run `build.js --ram`.
 
+## Sector slack: more room in SHOP.BIN (29 Dec 2026)
+
+- **How overlays load:** at boot, `8001c188` looks up all 78 files by name (CdSearchFile, `80085cf8`; names such as `\SHOP.BIN;1` in SLUS) and stores each one's start sector and **size from the disc's directory** in a table at `8008a868` (12 bytes each: name pointer, LBA, size; SHOP.BIN's entry is `8008a88c`, size at `8008a894`). The loader (`8001c2b0` → `8001c2f4`, sector callback `8001c714`) copies exactly that many bytes. Data arrives by DMA, so write watchpoints don't see it.
+- **The slack:** SHOP.BIN is 136,828 bytes in 67 sectors, so the last 388 bytes of its last sector (zeros on the disc) never loaded. `patches/shop-size.js` raises the directory size to 137,216 (67 × 2048). Nothing moves on the disc (GAME.BIN still starts at LBA 101). The 388 bytes now load at **`800fb8d4`–`800fba57`** with the rest of SHOP.BIN.
+- **Checked (fresh boot, LV65 card, Lar Dellue):** a test pattern written into the slack reached RAM on every way into SHOP.BIN (Shop, Coin, Recruit, Temple), and stayed intact while using every screen: the item shop's Buy lists, the coin shop's Buy (coins, seals), Sell, and a full two-seal engraving with confirm, Recruit's Hire list, and the temple's Change Deity, Learn Skill and Status. The town menu itself runs from MAP.BIN, so each shop entry reloads SHOP.BIN.
+- **Builder support:** `build.js` patches can set `slack: true` to write into the rest of a file's last sector (checked against the disc's bytes there), and a set with `sectors: true` patches raw disc sectors (`lba`, `at`), as `shop-size.js` does. `make-disc.js` uses the same resolver, so the release image gets both (EDC/ECC re-sealed).
+- **Testing caveat:** the size is read at boot. A save state made before `shop-size` keeps the old size, so the slack doesn't load; boot fresh, or poke `8008a894` = `00 18 02 00` and then enter a town from the world map.
+- **Possible later:** the same trick would give MAP.BIN 1,848 bytes (from `800ffb20`) and GAME.BIN 668 bytes (from `80120fbc`). Not checked: what those overlays keep in RAM past their ends.
+
 ## Test
 
 ```

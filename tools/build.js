@@ -38,14 +38,36 @@ function resolve(disc, sets) {
     for (const need of set.requires || []) {
       if (!sets.some((s) => s.name === need)) errors.push(`${set.name}: needs patch '${need}'`);
     }
+    // A set with `sectors: true` patches raw disc sectors (e.g. a directory record), not a
+    // file: each patch gives `lba` and `at` (offset in the sector's 2048 user bytes).
+    if (set.sectors) {
+      for (const p of set.patches) {
+        const label = `${set.name} @lba ${p.lba}+${p.at} (${p.why})`;
+        if (p.from.length !== p.to.length) { errors.push(`${label}: from/to lengths differ`); continue; }
+        if (p.at < 0 || p.at + p.from.length > USER) { errors.push(`${label}: outside the sector`); continue; }
+        const have = disc.sector(p.lba).slice(p.at, p.at + p.from.length);
+        if (!have.equals(p.from)) { errors.push(`${label}: expected ${p.from.toString("hex")} but disc has ${have.toString("hex")}`); continue; }
+        for (let i = 0; i < p.to.length; i++) {
+          const key = `lba${p.lba}:${p.at + i}`;
+          if (claimed.has(key)) errors.push(`${label}: overlaps ${claimed.get(key)}`);
+          claimed.set(key, label);
+        }
+        out.push({ set, p, off: p.at, lba: p.lba });
+      }
+      continue;
+    }
     const f = files.find((x) => x.path === set.file);
     if (!f) { errors.push(`${set.name}: no file ${set.file} on the disc`); continue; }
-    const data = disc.read(f.lba, f.size);
+    // The file's sectors in full: a patch marked `slack: true` may use the unused rest of the
+    // last sector (the game loads whole sectors; see docs/notes/workflow.md, "Sector slack").
+    const sectorsSize = Math.ceil(f.size / USER) * USER;
+    const data = disc.read(f.lba, sectorsSize);
     for (const p of set.patches) {
       const off = p.addr - set.base;
       const label = `${set.name} @${p.addr.toString(16)} (${p.why})`;
       if (p.from.length !== p.to.length) { errors.push(`${label}: from/to lengths differ`); continue; }
-      if (off < 0 || off + p.from.length > f.size) { errors.push(`${label}: outside ${set.file}`); continue; }
+      const limit = p.slack ? sectorsSize : f.size;
+      if (off < 0 || off + p.from.length > limit) { errors.push(`${label}: outside ${set.file}`); continue; }
       const have = data.slice(off, off + p.from.length);
       if (!have.equals(p.from)) {
         errors.push(`${label}: expected ${p.from.toString("hex")} but disc has ${have.toString("hex")}`);
@@ -103,7 +125,7 @@ async function writeRam(resolved) {
     // a patch only where RAM holds its original or patched bytes, i.e. its file is loaded.
     let skipped = 0;
     for (const r of resolved) {
-      if (r.set.ram === false) continue; // data files (e.g. TITLE.D) have no RAM address
+      if (r.set.ram === false || r.set.sectors) continue; // data files and raw sectors have no RAM address
       const have = await g.read(r.p.addr, r.p.to.length);
       if (have.equals(r.p.from) || have.equals(r.p.to)) await g.write(r.p.addr, r.p.to);
       else skipped++;
@@ -117,7 +139,7 @@ async function main() {
   const sets = loadSets();
   const disc = new Disc();
   const { out, errors } = resolve(disc, sets);
-  for (const r of out) console.log(`ok  ${r.set.name.padEnd(16)} ${r.p.addr.toString(16)}  ${r.p.why}`);
+  for (const r of out) console.log(`ok  ${r.set.name.padEnd(16)} ${r.set.sectors ? `lba ${r.p.lba}+${r.p.at}` : r.p.addr.toString(16)}  ${r.p.why}`);
   if (errors.length) {
     for (const e of errors) console.error(`ERR ${e}`);
     process.exit(1);
