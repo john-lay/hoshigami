@@ -7,7 +7,7 @@ A fan patch for *Hoshigami: Ruining Blue Earth* (PlayStation, US version, SLUS-0
 ## What it changes
 
 - **No grinding:** EXP and DEV ×2 with leftovers carried over, a catch-up bonus for characters behind the party, at least 10 base EXP even against lower-level enemies, and enemies that scale to the party's average level (never more than 2 above).
-- **Shorter battles:** party attacks do ×1.5 damage, and story battles have about 40% fewer enemies (at most 8), with each battle's mix of units kept.
+- **Shorter battles:** party attacks do ×1.5 damage, and story battles have over a third fewer enemies (at most 9), with each battle's mix of units kept.
 - **Clearer turn order:** a thin line under each portrait in the turn bar, blue for your party and red for enemies.
 - **Restart a battle:** press Select while no unit's menu is open.
 - **Permadeath switch:** a new Settings row, off by default, so fallen characters come back after the battle.

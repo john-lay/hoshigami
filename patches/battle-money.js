@@ -7,13 +7,13 @@
 // before it and the 9,999,999 cap after it still apply.
 //
 // Goal 12: story battles have fewer enemies, so each kill adds more to the pot (801137e0):
-// 641 enemies x 625 is about what 796 x 500 paid before that change.
+// 698 enemies x 570 is about what 796 x 500 paid before that change.
 
 const { word } = require("../tools/patchlib.js");
 
 const MONEY_SHIFT = 1; // payout × 2^MONEY_SHIFT: 1 = ×2, 2 = ×4 (0 = original)
 
-const KILL_MONEY = 625; // pot per kill; leaders give twice this (original 500 / 1000)
+const KILL_MONEY = 570; // pot per kill; leaders give twice this (original 500 / 1000)
 
 const li_s1 = (n) => (0x24110000 | n) >>> 0; // li s1, n
 const sra_a0 = (sh) => (0x00042003 | (sh << 6)) >>> 0; // sra a0, a0, sh

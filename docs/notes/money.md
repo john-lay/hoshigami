@@ -34,4 +34,4 @@ Found 29 Nov 2026.
 
 ## Money per kill (30 Dec 2026, goal 12)
 
-- `801137e0` starts from `li s1, 500` (`8011380c`) or `li s1, 1000` for flag 0x8000 (`80113810`), and everything after scales it. `battle-money.js` (`KILL_MONEY`) makes them 625 / 1250, to make up for fewer enemies. Seen in RAM after loading from the disc; the payout itself wasn't measured.
+- `801137e0` starts from `li s1, 500` (`8011380c`) or `li s1, 1000` for flag 0x8000 (`80113810`), and everything after scales it. `battle-money.js` (`KILL_MONEY`) makes them 570 / 1140, to make up for fewer enemies. Seen in RAM after loading from the disc; the payout itself wasn't measured.

@@ -18,13 +18,14 @@
 
 ## Patch: `patches/enemy-count.js` (goals 7b and 12)
 
-- `tools/gen-enemy-count.js` → `patches/data/enemy-count.json`: each story battle keeps 2/3 of its enemies (`KEEP`), **at most 8** (`MAX_KEEP`) and at least 3 (`MIN_KEEP`). Guests on the player's side aren't counted. `-v` lists every battle's weapons before and after.
+- `tools/gen-enemy-count.js` → `patches/data/enemy-count.json`: each story battle keeps 2/3 of its enemies (`KEEP`), **at most 9** (`MAX_KEEP`) and at least 3 (`MIN_KEEP`). Guests on the player's side aren't counted. `-v` lists every battle's weapons before and after.
 - **Balanced removal (user, 30 Dec 2026):** soldiers go one at a time, always the most redundant one: the last user of a weapon type is protected, then most others with the same weapon, caster or not, and deity; on a tie, the one standing nearest another enemy. Never leaders, named characters or units with special flags.
-- Result: 1,116 → 641 story enemies in 80 battles (goal 7b alone, which cut from the end of the list: 796). Only files 308 and 309 lose a weapon type (more types than places).
+- Result: 1,116 → 698 story enemies in 80 battles (goal 7b alone, which cut from the end of the list: 796). Only files 308 and 309 lose a weapon type (more types than places).
 - **Closing the gaps:** the list ends at the first empty record, so the kept records move up, in order, over the removed ones. A record holds the unit's own map position (halfwords +0x34 x, +0x38 y), gear, coins and AI.
 - **Story scenes don't need the cut soldiers:** DEMO.DAT scripts name actors by character id (`(cid 1 8 12 13 1720 1721 1722)`), and each scene brings its own actor records. Checked for 271 of the 273 generic actors; the other two (2253, 2592) aren't in any story battle. Battle headers name units by id, not list position.
-- **Money:** `patches/battle-money.js` now gives 625 per kill instead of 500 (leaders 1,250), so a story battle pays about what it did before goal 12 (641 × 625 ≈ 796 × 500). Tower kills pay 25% more too. EXP isn't raised.
-- **Tested 30 Dec 2026 (DuckStation, one level 1 character):** files 44, 19 and 284 loaded with the right enemies, order and positions; in 44 and 19 a few turns, then a win (enemies marked dead), and the next scene plays. Seitan Hills loads with 7. Not tested: a full fight with a real party, or the scenes after 44 and 19 (the test save was at Seitan Hills). To load any battle: from a pre-battle scene, break at `80043f7c` and write the file number to `80097590`.
+- **Money:** `patches/battle-money.js` now gives 570 per kill instead of 500 (leaders 1,140), so a story battle pays about what it did before goal 12 (698 × 570 ≈ 796 × 500). Tower kills pay 14% more too. EXP isn't raised.
+- **Why 9:** Final Fantasy Tactics, counted from the Caves of Narshe walkthrough (63 battles): 39 have exactly 6 enemies, none has more than 8. With a full party of 5 and no guests (21 battles with 5+ enemies) it averages 6.3 enemies, 1.27 per ally. For 7 allies that's 8.9.
+- **Tested 30 Dec 2026 (DuckStation, one level 1 character; turns, wins and file 284 with the first cap of 8, loading of 19 and 44 again with 9):** files 44, 19 and 284 loaded with the right enemies, order and positions; in 44 and 19 a few turns, then a win (enemies marked dead), and the next scene plays. Seitan Hills loads with 7. Not tested: a full fight with a real party, or the scenes after 44 and 19 (the test save was at Seitan Hills). To load any battle: from a pre-battle scene, break at `80043f7c` and write the file number to `80097590`.
 
 ## Why Fort Sappharl and Lake Ecroga are so hard (30 Dec 2026, from the data)
 
@@ -37,7 +38,7 @@ Fort Sappharl = file 44, Lake Ecroga (first visit) = file 19, the second visit =
 
 - **Fort Sappharl's mages have special coins:** level 1, MCP 60, CPC 10, RC 50, 13-square area (the cure version 5). That's **6 casts per coin, and two casts per turn** (2 × 50 RAP). A normal coin gets 1–2 casts. Miu has two such attack coins, Horun one attack and one cure.
 - **Lake Ecroga's casters** spend 54–60 RAP, so one cast per turn, about 2–3 per coin.
-- **Since goal 12 both have 8.** Fort Sappharl: Jacqueline, Seychel, Eitolle, Miu, Carsteinne, Novita, Kevira, Morgana (casters 3 → 2, status-on-hit soldiers 6 → 4). Lake Ecroga: Elnik, Dedlian, Adlenal, Kroswin, Hangue, Admira, Telno, Sento (casters still 2, status-on-hit 3 → 1).
+- **Since goal 12 both have 9.** Fort Sappharl: Jacqueline, Seychel, Eitolle, Miu, Carsteinne, Novita, Kevira, Morgana and Tymarah the axe (casters 3 → 2, status-on-hit soldiers 6 → 4). Lake Ecroga: Elnik, Dedlian, Adlenal, Kroswin, Hangue, Admira, Telno, Sento and Bowe the dagger (casters still 2, status-on-hit 3 → 2: Bowe, Admira).
 - Goal 7b cut plain soldiers from the end of the list whatever they do, so the share of status units stayed about the same.
 - Other kept story enemies with 4+ cast, 50-RAP coins: files 11, 16, 17, 37, 41, 48, 298.
 - The walkthrough's party was level 25–26 here, against enemies capped at 17–22. With goal 3's scaling a story-only party has no such lead.

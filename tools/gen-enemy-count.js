@@ -12,7 +12,7 @@ const fs = require("fs");
 const { stage, stg } = require("./stg-enemies.js");
 
 const KEEP = 2 / 3;   // fraction of each battle's enemies to keep (rounded up)
-const MAX_KEEP = 8;   // and never more than this many (leaders and named characters excepted)
+const MAX_KEEP = 9;   // and never more than this many (Final Fantasy Tactics: 1.27 enemies per ally; x 7 = 9)
 const MIN_KEEP = 3;   // never cut a battle below this many
 const STORY = [...range(0, 53), ...range(284, 316)]; // story battle files (Towers: 54-283)
 function range(a, b) { const r = []; for (let i = a; i <= b; i++) r.push(i); return r; }
