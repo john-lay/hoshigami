@@ -9,6 +9,7 @@ A fan patch for *Hoshigami: Ruining Blue Earth* (PlayStation, US version, SLUS-0
 - **No grinding:** EXP and DEV ×2 with leftovers carried over, a catch-up bonus for characters behind the party, at least 10 base EXP even against lower-level enemies, and enemies that scale to the party's average level (never more than 2 above).
 - **Shorter battles:** party attacks do ×1.5 damage, and story battles have about a third fewer enemies.
 - **Clearer turn order:** a thin line under each portrait in the turn bar, blue for your party and red for enemies.
+- **Restart a battle:** press Select while no unit's menu is open.
 - **Permadeath switch:** a new Settings row, off by default, so fallen characters come back after the battle.
 - **Fewer presses:** Navigation is off by default, there's no Move / Cancel or Use Item / Cancel box, and the menu opens on End once RAP is spent.
 - **Coins:** shop coins start with 2 casts, two-seal engraving is never random, MCP shows the coin's potential, and the Temple of Earth's hidden coin is the Forbidden coin Galema.

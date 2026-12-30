@@ -151,6 +151,13 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
   - **10c. Clearer descriptions.** **Aid built and tested 17 Dec 2026:** `patches/aid-describe.js`. Found in the level-up code: each equipped Aid gives +1 extra to one stat at every level-up (Amu STR, Ema SPI, Sonova CON, Zeneth LUK, Gote DEX, Kashis AGL). The descriptions now say so ("+1 extra SPI at every level-up"). Checked with a breakpoint on a real level-up, and in the temple. Screenshot `aid-describe.png`. Also found: each deity's stat-growth grades (docs/notes/deities.md), which are useful for 10b's deity info.
   - **10d. Rebalance** (later): merge the 10% steps, drop dead skills.
 
+### 11. Restart a battle
+- **Asked 30 Dec 2026 (user), built and tested the same day:** with no unit's menu open (where Start shows every unit's HP), **Select** asks "Restart?" Yes / No. Yes reloads the battle at deployment and puts the party, items, coins, money and story flags back. `patches/battle-restart.js`, `patches/game-size.js`; notes in [docs/notes/battle-restart.md](docs/notes/battle-restart.md); screenshot `battle-restart.png`.
+
+### 12. Fairer chapter 3 battles (proposed, not agreed)
+- **Fourth play-test (user, 30 Dec 2026):** Fort Sappharl was barely won, Lake Ecroga is next. Too hard and still a grind: strong spells cast many times, status effects every turn, and too many enemies for a party of 7. **The data confirms all three:** see the end of [docs/notes/enemies.md](docs/notes/enemies.md).
+- **Proposed steps, one at a time:** 12a enemy coins get at most 2 casts, and one cast per turn; 12b fewer status effects from enemies; 12c a cap of about 8 or 9 enemies per story battle.
+
 ## Not goals for now
 
 - **Rebalancing late-game magic, or melee.** It's a candidate for the difficulty review if upgraded magic feels too strong once enemies are weaker.
@@ -165,7 +172,11 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
   - a PSP/Vita EBOOT for the user's own personal build only (it contains the whole game, so it's never shared)
 - It's built one small step at a time: build a piece, play it, adjust, then the next.
 
-## Next (updated end of 29 Dec 2026)
+## Next (updated 30 Dec 2026)
+
+### Status, 30 Dec 2026
+- **Goal 11 (restart with Select) built and tested in DuckStation;** disc and EBOOT rebuilt. Not yet on the Vita.
+- **Next:** the user picks which goal 12 step comes first; ask how the restart works on the Vita.
 
 ### Status at the end of 29 Dec 2026
 - **Third play-test (user, Fort Sappharl):** a tough fight with no level 3 coins. Same-element seals and then the "opposing" pair were tried several times and nothing levelled up: the game hides which stat is short, and the pair does nothing on an unready coin. This led to goal 8d.

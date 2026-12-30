@@ -24,7 +24,7 @@ const RAW = 2352, USER = 2048;
 
 function loadSets() {
   return fs.readdirSync(PATCH_DIR).filter((f) => f.endsWith(".js")).sort()
-    .map((f) => require(path.join(PATCH_DIR, f)));
+    .flatMap((f) => require(path.join(PATCH_DIR, f))); // a file may export several sets
 }
 
 // Resolve every patch to { set, patch, fileOffset, discOffsets[] } and verify it.

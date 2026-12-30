@@ -23,3 +23,18 @@
 - Some battles keep more because a leader is last in the list: files 29 / 290 (16, Vurl Sash last), 7 and 19 (12), 25 and 284 (13), 23 (11). Cutting before the leader would mean moving records; not done.
 - Side effects: fewer kills means less battle money (about 500 per kill) and fewer EXP opportunities per battle.
 - **Risk:** a story script could refer to a cut soldier's slot (e.g. moving it in a cutscene). Not seen in Seitan Hills; only play will show the rest.
+
+## Why Fort Sappharl and Lake Ecroga are so hard (30 Dec 2026, from the data)
+
+Fort Sappharl = file 44, Lake Ecroga (first visit) = file 19, the second visit = file 45. "Kept" = after goal 7b. Item names, coins (see coins.md for the 12-byte record) and skills (3 halfwords at +142) come from STG.DAT and SLUS.
+
+| | Kept | Casters | Status-on-hit skills (kept units) | Status coins |
+|---|---|---|---|---|
+| Fort Sappharl | 11 of 16 | 3 (Eitolle, Miu, Horun) | 6: Seychel, Eitolle, Novita (3 kinds), Lin (3 kinds), Sheeta, Morgana; 10% each | Eitolle: 3, SR 50–60 |
+| Lake Ecroga | 12 of 16 | 2 (Elnik, Hangue) | 3: Bowe (Immobile 25%), Guyhurt (Blind 25%, Immobile 10%), Andrai (Blind 25%) | both casters, 5-square area, SR 50, 3 casts each |
+
+- **Fort Sappharl's mages have special coins:** level 1, MCP 60, CPC 10, RC 50, 13-square area (the cure version 5). That's **6 casts per coin, and two casts per turn** (2 × 50 RAP). A normal coin gets 1–2 casts. Miu has two such attack coins, Horun one attack and one cure.
+- **Lake Ecroga's casters** spend 54–60 RAP, so one cast per turn, about 2–3 per coin.
+- Goal 7b cut plain soldiers from the end of the list whatever they do, so the share of status units stayed about the same.
+- Other kept story enemies with 4+ cast, 50-RAP coins: files 11, 16, 17, 37, 41, 48, 298.
+- The walkthrough's party was level 25–26 here, against enemies capped at 17–22. With goal 3's scaling a story-only party has no such lead.
