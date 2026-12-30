@@ -42,4 +42,36 @@ Found 29 Nov 2026.
 - `800f3d64` adds 1 per tick while everyone waits. Seen waits after a full turn: up to 100, so a round is very roughly 90 steps. A battle that takes twice as long pays half.
 - The pot per kill is random, 80–150% (average 100%), and higher with the "Bonus money" skills.
 - **Measured** (file 19, pot 5,000, 200 steps, won): paid 100,000 = 5,000 × 2 × 2000 / 200.
-- Healing prices (item table +4): Recover Seed 500, Healing Fruit 2,000, Nut of Vigor 5,000, Blessed Fruit 50,000; Antidote 2,000, Panacea 20,000.
+- Original healing prices (item table +4): Recover Seed 500, Healing Fruit 2,000, Nut of Vigor 5,000, Blessed Fruit 50,000; Antidote 2,000, Panacea 20,000.
+
+## History of money and prices
+
+| | Original | 29 Nov 2026 | 30 Dec 2026 (goal 12) | 30 Dec 2026, current (goal 13) |
+|---|---|---|---|---|
+| Battle payout | ×1 | ×2 | ×2 | ×2 |
+| Money per kill | 500 | 500 | 570 | 570 |
+| Slow battles | pay less without limit | same | same | only the first 720 steps count |
+| Recover Seed / Healing Fruit / Nut of Vigor | 500 / 2,000 / 5,000 | same | same | 250 / 1,000 / 2,500 |
+| Blessed Fruit / Panacea | 50,000 / 20,000 | same | same | 25,000 / 10,000 |
+| Other cures | 700–2,000 | same | same | 350–1,000 |
+| Ell / Tys Emblem | 88,000 / 199,998, never sold | 6,000 | 6,000 | 3,000 |
+| Boost seals | mostly 10 (placeholder), never sold | 8,000 | 8,000 | 4,000 |
+| Halo | 10 (placeholder), never sold | 10,000 | 10,000 | 5,000 |
+
+Coins (about 1,000–4,200) and the basic seals (800–1,800) keep their original prices.
+
+**Why goal 13:** at Lake Ecroga the user spent most of the battle money on healing items and had little left for seals and coins.
+
+**Estimates** (9 kills with one leader, a round = 90 steps, 10 Healing Fruits used):
+
+| Lake Ecroga | Payout before | Left before | Payout now | Left now |
+|---|---|---|---|---|
+| 8 rounds | 31,700 | 11,700 | 31,700 | 21,700 |
+| 12 rounds | 21,100 | 1,100 | 31,700 | 21,700 |
+| 20 rounds | 12,700 | −7,300 | 31,700 | 21,700 |
+
+**Settings:** `STEP_CAP`, `KILL_MONEY`, `MONEY_SHIFT` in `patches/battle-money.js`; `PRICE_DIVISOR` in `patches/item-prices.js`; the list in `patches/seal-prices.js`.
+
+**Tested (30 Dec 2026, DuckStation):** pot 5,000 at Lake Ecroga paid 100,000 at 200 steps (unchanged) and 27,777 at 2,000 steps (10,000 before). The item shop shows the new prices and one Healing Fruit took 1,000. The seal shop shows the new prices. A fresh boot of the release disc has them. Tower battles use the same payout code; not tested there.
+
+**Testing trap:** `build.js --ram` skips a patch when RAM holds an *older patched* value, so old save states keep the old seal prices. Write them by hand or boot fresh.

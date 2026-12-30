@@ -216,9 +216,9 @@ A battle pays a few thousand money (about 500 per kill, see [money.md](money.md)
 - **Goal 4A built (29 Nov 2026), option 2 "staggered":** `patches/seal-stock.js` rewrites tiers 2–5 (in item order, no gaps) and `patches/seal-prices.js` sets prices.
   | Tier (chapter) | Added | Seals in list |
   |---|---|---|
-  | 2 (ch. 3 start) | Ell Emblem, Tys Emblem (RNG / AOE +1), 6,000 each | 15 |
-  | 3 (ch. 3 middle) | + the eight boost seals (Purity, Ell Crest, Harmony, Life, Night, Tys Crest, Domination, Death), 8,000 each | 24 |
-  | 4 (ch. 4–5) | + Halo (level up), 10,000 | 31 |
+  | 2 (ch. 3 start) | Ell Emblem, Tys Emblem (RNG / AOE +1), 6,000 each (3,000 since 30 Dec 2026) | 15 |
+  | 3 (ch. 3 middle) | + the eight boost seals (Purity, Ell Crest, Harmony, Life, Night, Tys Crest, Domination, Death), 8,000 each (now 4,000) | 24 |
+  | 4 (ch. 4–5) | + Halo (level up), 10,000 (now 5,000) | 31 |
   | 5 (ch. 6) | the same, minus the six level-1 seals (Fire, Earth, Force, Ice, Lightning, Wind) to make room | 31 |
   - **Tested** (state `aus_townmenu`, LV65 save on tier 5, prices poked into RAM, SHOP.BIN from the patched disc): the list shows all 31 from Red to Tys Emblem with the new prices; buying Halo took 10,000 (200,000 → 190,000) and the owned count went to 1. Screenshot `screenshots/rare-seals-shop.png`.
   - Not yet seen in a running story: tiers 2–4 (only tier 5 was tested), and engraving with the new seals.

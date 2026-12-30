@@ -9,11 +9,18 @@
 // Goal 12: story battles have fewer enemies, so each kill adds more to the pot (801137e0):
 // 698 enemies x 570 is about what 796 x 500 paid before that change.
 
+//
+// Goal 13: the payout is divided by the battle's Step counter (8011da80, top right of the screen),
+// so slow battles paid very little. Only the first STEP_CAP steps count now; the counter on screen
+// is unchanged. The new code replaces a divide-by-zero check (the counter is at least 1 here).
+
 const { word } = require("../tools/patchlib.js");
 
 const MONEY_SHIFT = 1; // payout × 2^MONEY_SHIFT: 1 = ×2, 2 = ×4 (0 = original)
 
 const KILL_MONEY = 570; // pot per kill; leaders give twice this (original 500 / 1000)
+
+const STEP_CAP = 720; // steps after which the payout stops shrinking (about 8 rounds)
 
 const li_s1 = (n) => (0x24110000 | n) >>> 0; // li s1, n
 const sra_a0 = (sh) => (0x00042003 | (sh << 6)) >>> 0; // sra a0, a0, sh
@@ -32,6 +39,20 @@ module.exports = {
       addr: 0x8011380c, why: `money per kill: ${KILL_MONEY}, leaders ${2 * KILL_MONEY}`,
       from: word(li_s1(500), li_s1(1000)),
       to: word(li_s1(KILL_MONEY), li_s1(2 * KILL_MONEY)),
+    },
+    {
+      addr: 0x80114c30, why: `payout: at most ${STEP_CAP} steps count`,
+      from: word(0x8cc2da80, 0x00000000, 0x0082001a, 0x00001812, 0x14400002, 0x00000000, 0x000001cd, 0x00602021),
+      to: word(
+        0x8cc2da80,            // lw   v0, -9600(a2)     steps
+        0x00000000,            // nop
+        0x28430000 | STEP_CAP, // slti v1, v0, STEP_CAP
+        0x14600002,            // bne  v1, zero, D
+        0x00000000,            // nop
+        0x24020000 | STEP_CAP, // li   v0, STEP_CAP
+        0x0082001a,            // D: div a0, v0
+        0x00002012,            // mflo a0
+      ),
     },
   ],
 };

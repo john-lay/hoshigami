@@ -159,6 +159,12 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
 - **12c. Fewer enemies (user's choice, built and tested 30 Dec 2026):** at most 9 enemies per story battle, removed evenly so each battle keeps its variety, instead of from the end of the list. 1,116 → 698 enemies (was 796). Fort Sappharl 11 → 9, Lake Ecroga 12 → 9. Money per kill 500 → 570 to make up for it. The first version had a cap of 8; the user found that a little too aggressive, and Final Fantasy Tactics has 1.27 enemies per ally (full party of 5, no guests), which makes 9 for a party of 7. Settings `MAX_KEEP`, `KEEP` in `tools/gen-enemy-count.js`, `KILL_MONEY` in `patches/battle-money.js`; notes in [docs/notes/enemies.md](docs/notes/enemies.md). Next: the user tries Lake Ecroga on the Vita.
 - **Not chosen, still possible:** 12a enemy coins get at most 2 casts, and one cast per turn; 12b fewer status effects from enemies.
 
+### 13. Money left for coins and seals
+- **Asked 30 Dec 2026 (user, at Lake Ecroga):** restocking healing items eats most of the battle money, with little left for seals and coins, even with the ×2.
+- **Found:** the payout is divided by the battle's Step counter, so slow, careful battles pay far less.
+- **Built and tested the same day (user chose all three):** healing and cure items at half price (`patches/item-prices.js`); only the first 720 steps (about 8 rounds) count against the payout (`STEP_CAP` in `patches/battle-money.js`); rare seals at half price (Ell / Tys Emblem 3,000, boost seals 4,000, Halo 5,000). History, estimates and settings: [docs/notes/money.md](docs/notes/money.md). Screenshots `item-prices.png`, `rare-seals-shop.png`.
+- **To watch:** whether money is now too easy. Ask for the Step number at the end of a battle and how many healing items were used.
+
 ## Not goals for now
 
 - **Rebalancing late-game magic, or melee.** It's a candidate for the difficulty review if upgraded magic feels too strong once enemies are weaker.
@@ -178,6 +184,8 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
 ### Status, 30 Dec 2026
 - **Goal 11 (restart with Select) built and tested in DuckStation;** disc and EBOOT rebuilt. Not yet on the Vita.
 - **Goal 12c built the same day (fewer enemies, at most 9); disc and EBOOT rebuilt.** Next: the user tries Lake Ecroga; ask whether it's fun now, and how the restart works on the Vita. If still too hard: 12a (enemy casts) or 12b (status effects).
+
+- **Goal 13 (money for coins and seals) built and tested the same day;** disc and EBOOT rebuilt.
 
 ### Status at the end of 29 Dec 2026
 - **Third play-test (user, Fort Sappharl):** a tough fight with no level 3 coins. Same-element seals and then the "opposing" pair were tried several times and nothing levelled up: the game hides which stat is short, and the pair does nothing on an unready coin. This led to goal 8d.

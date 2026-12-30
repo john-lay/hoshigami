@@ -17,7 +17,8 @@ A fan patch for *Hoshigami: Ruining Blue Earth* (PlayStation, US version, SLUS-0
 - **Seals explained:** the engrave screen suggests the pair that levels a coin up, or says what the coin is still missing (e.g. "Needs AOE 5") and which seal raises it, and the shop says what each seal does.
 - **Deities explained:** the temple shows every rank's skill, says why a deity can't be picked, and says what Aid does.
 - **Tutorial updated:** the coin pages explain potential, casts and engraving, and the Tower of Trial page no longer says rare seals can't be bought.
-- **Also:** double battle money; healing items heal twice as much, and healing and cure items cost half the RAP; and a REFORGED subtitle on the title screen.
+- **More money for coins and seals:** battle money is doubled, slow battles are no longer punished without limit, healing and cure items cost half as much, and the rare seals cost 3,000–5,000.
+- **Also:** healing items heal twice as much, and healing and cure items cost half the RAP; and a REFORGED subtitle on the title screen.
 
 ![Suggested seals on the engrave screen](screenshots/seal-suggest.png)
 
