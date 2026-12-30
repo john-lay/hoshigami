@@ -16,17 +16,19 @@
 - Zeroing the flags of records 0, 2 and 4: **no enemies loaded at all**, and the battle went straight to the victory scene. That's how the list terminator was found.
 - Zeroing record 7's flags: 7 enemies (slots 10–16: Portadown … Sajiri, Sly), the battle starts normally, and winning it (enemies marked dead, End) plays the victory scene and continues the story to the world map.
 
-## Patch: `patches/enemy-count.js` (goal 7b)
+## Patch: `patches/enemy-count.js` (goals 7b and 12)
 
-- `tools/gen-enemy-count.js` → `patches/data/enemy-count.json`: for each story battle, keep `ceil(N × KEEP)` enemies (KEEP = 2/3, at least `MIN_KEEP` = 3), cutting only **plain soldiers from the end of the list** (generic id, flags 5 or 7). Never leaders, named characters, scripted arrivals.
-- Result: 1,116 → 796 story enemies, 78 battles changed (e.g. 16 → 11, 15 → 10, 10 → 7).
-- Some battles keep more because a leader is last in the list: files 29 / 290 (16, Vurl Sash last), 7 and 19 (12), 25 and 284 (13), 23 (11). Cutting before the leader would mean moving records; not done.
-- Side effects: fewer kills means less battle money (about 500 per kill) and fewer EXP opportunities per battle.
-- **Risk:** a story script could refer to a cut soldier's slot (e.g. moving it in a cutscene). Not seen in Seitan Hills; only play will show the rest.
+- `tools/gen-enemy-count.js` → `patches/data/enemy-count.json`: each story battle keeps 2/3 of its enemies (`KEEP`), **at most 8** (`MAX_KEEP`) and at least 3 (`MIN_KEEP`). Guests on the player's side aren't counted. `-v` lists every battle's weapons before and after.
+- **Balanced removal (user, 30 Dec 2026):** soldiers go one at a time, always the most redundant one: the last user of a weapon type is protected, then most others with the same weapon, caster or not, and deity; on a tie, the one standing nearest another enemy. Never leaders, named characters or units with special flags.
+- Result: 1,116 → 641 story enemies in 80 battles (goal 7b alone, which cut from the end of the list: 796). Only files 308 and 309 lose a weapon type (more types than places).
+- **Closing the gaps:** the list ends at the first empty record, so the kept records move up, in order, over the removed ones. A record holds the unit's own map position (halfwords +0x34 x, +0x38 y), gear, coins and AI.
+- **Story scenes don't need the cut soldiers:** DEMO.DAT scripts name actors by character id (`(cid 1 8 12 13 1720 1721 1722)`), and each scene brings its own actor records. Checked for 271 of the 273 generic actors; the other two (2253, 2592) aren't in any story battle. Battle headers name units by id, not list position.
+- **Money:** `patches/battle-money.js` now gives 625 per kill instead of 500 (leaders 1,250), so a story battle pays about what it did before goal 12 (641 × 625 ≈ 796 × 500). Tower kills pay 25% more too. EXP isn't raised.
+- **Tested 30 Dec 2026 (DuckStation, one level 1 character):** files 44, 19 and 284 loaded with the right enemies, order and positions; in 44 and 19 a few turns, then a win (enemies marked dead), and the next scene plays. Seitan Hills loads with 7. Not tested: a full fight with a real party, or the scenes after 44 and 19 (the test save was at Seitan Hills). To load any battle: from a pre-battle scene, break at `80043f7c` and write the file number to `80097590`.
 
 ## Why Fort Sappharl and Lake Ecroga are so hard (30 Dec 2026, from the data)
 
-Fort Sappharl = file 44, Lake Ecroga (first visit) = file 19, the second visit = file 45. "Kept" = after goal 7b. Item names, coins (see coins.md for the 12-byte record) and skills (3 halfwords at +142) come from STG.DAT and SLUS.
+Fort Sappharl = file 44, Lake Ecroga (first visit) = file 19, the second visit = file 45. "Kept" = after goal 7b, before goal 12. Item names, coins (see coins.md for the 12-byte record) and skills (3 halfwords at +142) come from STG.DAT and SLUS.
 
 | | Kept | Casters | Status-on-hit skills (kept units) | Status coins |
 |---|---|---|---|---|
@@ -35,6 +37,7 @@ Fort Sappharl = file 44, Lake Ecroga (first visit) = file 19, the second visit =
 
 - **Fort Sappharl's mages have special coins:** level 1, MCP 60, CPC 10, RC 50, 13-square area (the cure version 5). That's **6 casts per coin, and two casts per turn** (2 × 50 RAP). A normal coin gets 1–2 casts. Miu has two such attack coins, Horun one attack and one cure.
 - **Lake Ecroga's casters** spend 54–60 RAP, so one cast per turn, about 2–3 per coin.
+- **Since goal 12 both have 8.** Fort Sappharl: Jacqueline, Seychel, Eitolle, Miu, Carsteinne, Novita, Kevira, Morgana (casters 3 → 2, status-on-hit soldiers 6 → 4). Lake Ecroga: Elnik, Dedlian, Adlenal, Kroswin, Hangue, Admira, Telno, Sento (casters still 2, status-on-hit 3 → 1).
 - Goal 7b cut plain soldiers from the end of the list whatever they do, so the share of status units stayed about the same.
 - Other kept story enemies with 4+ cast, 50-RAP coins: files 11, 16, 17, 37, 41, 48, 298.
 - The walkthrough's party was level 25–26 here, against enemies capped at 17–22. With goal 3's scaling a story-only party has no such lead.

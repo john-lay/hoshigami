@@ -31,3 +31,7 @@ Found 29 Nov 2026.
 - State `sandywin`: halted on the pot read at `8010cef8`, fed the scaling call 5,000 through its delay slot.
   - Original (`sra 8`): paid 5,000, so in this battle the multiplying factors come to 1.0.
   - Patched (`sra 7`): paid 10,000. On the world map afterwards, money was 188 → **10,188**.
+
+## Money per kill (30 Dec 2026, goal 12)
+
+- `801137e0` starts from `li s1, 500` (`8011380c`) or `li s1, 1000` for flag 0x8000 (`80113810`), and everything after scales it. `battle-money.js` (`KILL_MONEY`) makes them 625 / 1250, to make up for fewer enemies. Seen in RAM after loading from the disc; the payout itself wasn't measured.

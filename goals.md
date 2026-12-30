@@ -12,7 +12,7 @@ Agreed 28 Nov 2026. Supporting research: [hoshigami-pain-points.md](hoshigami-pa
 | 4. Coins A–D | **All built and tested (29 Nov 2026).** 4A: rare seals sold from chapter 3, staggered, with a new shopkeeper line, and seven of them awarded by chapter 2–3 story battles first. 4B: shop coins start with 2 casts. 4C: two-seal engraving is never random. 4D: MCP shows as "93/120" (MCP / potential), and the tutorial's Coin's Statistics pages explain potential, casts, engraving and level-ups. Plus a finished Forbidden coin (Galema) as the Temple of Earth hidden item | User to play and judge |
 | 5. Title subtitle | Built 29 Nov 2026: "REFORGED" replaces the Japanese tagline (tested from a fresh boot); user approved the look | — |
 | 6. Easier to buy things | Built 29 Nov 2026: battle money ×2 (tested) | User to play and judge |
-| 7. Shorter battles | **Added 3 Dec 2026** after the first play-test. 7a: party attacks do ×1.5 damage (preview shows it). 7b: story battles keep about 2/3 of their enemies (1,116 → 796); tested in Seitan Hills | User to play chapter 1–2 and judge both |
+| 7. Shorter battles | **Added 3 Dec 2026** after the first play-test. 7a: party attacks do ×1.5 damage (preview shows it). 7b, extended by goal 12: story battles have at most 8 enemies (1,116 → 641); tested in Seitan Hills | User to play chapter 1–2 and judge both |
 | 8. Coin levelling easy to find | Agreed 15 Dec 2026 after the second play-test. **8a built and tested (15 Dec 2026):** in "2 seals" mode the empty Seal slots show the coin's level-up pair, dimmed. **8b built and tested (16 Dec 2026):** in the seal Buy list, the top line says which coins the highlighted seal helps level up. **8d built and tested (29 Dec 2026):** an unready coin shows "Not ready" and what it's missing (e.g. "Needs AOE 5") instead of the pair, and "1 seal" mode shows the seal that raises it (e.g. Ell Emblem). Disc and EBOOT rebuilt 29 Dec 2026, 19:35 (EBOOT checked: boots in DuckStation, new SHOP.BIN size read) | User to try 8d on the Vita (copy the `PSP` folder); 8c on hold |
 | 9. Stronger healing items | **Built and tested 16 Dec 2026** (user's request): Recover Seed / Healing Fruit / Nut of Vigor heal 100 / 200 / 600 HP (×2), and all four healing items cost half the RAP (20 / 20 / 30 / 40); the eight cure items cost half the RAP too (user, same day) | User to play and judge |
 | 10. Deities and skills easy to understand | Agreed 17 Dec 2026 (user wants it as clear and motivating as the FFT / Ogre Tactics job systems). **10a built and tested in DuckStation (17 Dec 2026):** at the temple, ranks not yet reached show their real name and description (greyed out, plain "S" icon) instead of "??????????????". **10b step 1 built and tested (17 Dec 2026):** Change Deity says why a deity can't be picked (opposed / current / gain a DEV level first) instead of only beeping. **10c (Aid) built and tested (17 Dec 2026):** the six Aid skills now say what they do: "+1 extra STR at every level-up" (etc.). Disc and EBOOT rebuilt 17 Dec 2026, 22:50 | User to try 10a–10c on the Vita; then 10b's deity info (stat growth, coin slots, weapons) |
@@ -154,9 +154,10 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
 ### 11. Restart a battle
 - **Asked 30 Dec 2026 (user), built and tested the same day:** with no unit's menu open (where Start shows every unit's HP), **Select** asks "Restart?" Yes / No. Yes reloads the battle at deployment and puts the party, items, coins, money and story flags back. `patches/battle-restart.js`, `patches/game-size.js`; notes in [docs/notes/battle-restart.md](docs/notes/battle-restart.md); screenshot `battle-restart.png`.
 
-### 12. Fairer chapter 3 battles (proposed, not agreed)
+### 12. Fairer chapter 3 battles
 - **Fourth play-test (user, 30 Dec 2026):** Fort Sappharl was barely won, Lake Ecroga is next. Too hard and still a grind: strong spells cast many times, status effects every turn, and too many enemies for a party of 7. **The data confirms all three:** see the end of [docs/notes/enemies.md](docs/notes/enemies.md).
-- **Proposed steps, one at a time:** 12a enemy coins get at most 2 casts, and one cast per turn; 12b fewer status effects from enemies; 12c a cap of about 8 or 9 enemies per story battle.
+- **12c. Fewer enemies (user's choice, built and tested 30 Dec 2026):** at most 8 enemies per story battle, removed evenly so each battle keeps its variety, instead of from the end of the list. 1,116 → 641 enemies (was 796). Fort Sappharl 11 → 8, Lake Ecroga 12 → 8. Money per kill 500 → 625 to make up for it. Settings `MAX_KEEP`, `KEEP` in `tools/gen-enemy-count.js`, `KILL_MONEY` in `patches/battle-money.js`; notes in [docs/notes/enemies.md](docs/notes/enemies.md). Next: the user tries Lake Ecroga on the Vita.
+- **Not chosen, still possible:** 12a enemy coins get at most 2 casts, and one cast per turn; 12b fewer status effects from enemies.
 
 ## Not goals for now
 
@@ -176,7 +177,7 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
 
 ### Status, 30 Dec 2026
 - **Goal 11 (restart with Select) built and tested in DuckStation;** disc and EBOOT rebuilt. Not yet on the Vita.
-- **Next:** the user picks which goal 12 step comes first; ask how the restart works on the Vita.
+- **Goal 12c built the same day (fewer enemies, at most 8); disc and EBOOT rebuilt.** Next: the user tries Lake Ecroga; ask whether it's fun now, and how the restart works on the Vita. If still too hard: 12a (enemy casts) or 12b (status effects).
 
 ### Status at the end of 29 Dec 2026
 - **Third play-test (user, Fort Sappharl):** a tough fight with no level 3 coins. Same-element seals and then the "opposing" pair were tried several times and nothing levelled up: the game hides which stat is short, and the pair does nothing on an unready coin. This led to goal 8d.
@@ -242,7 +243,7 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
 - **Free space left:** SHOP.BIN `800e98a0` block 1 word; `800de4b0` 16 bytes and `800da52c` 16 bytes (freed by goal 10a). `800e5160` and `800ebb50` are now full (goal 10b). The SLUS cave is full.
 
 
-**Goals 1–6 built; goal 7 (shorter battles) built after the first play-test:** 7a party attacks ×1.5, 7b story battles keep about 2/3 of their enemies, 7c a blue/red line under each turn-order portrait. The full build is in `out/release/Hoshigami Reforged.cue` and the EBOOT at `out/pbp/PSP/GAME/HOSHIGAMI/EBOOT.PBP` (rebuilt 3 Dec 2026, 22:04; copy the `PSP` folder to the Vita). Rebuild with `node tools/make-disc.js` then `sh tools/make-eboot.sh`.
+**Goals 1–6 built; goal 7 (shorter battles) built after the first play-test:** 7a party attacks ×1.5, 7b story battles have fewer enemies (at most 8 since goal 12), 7c a blue/red line under each turn-order portrait. The full build is in `out/release/Hoshigami Reforged.cue` and the EBOOT at `out/pbp/PSP/GAME/HOSHIGAMI/EBOOT.PBP` (rebuilt 3 Dec 2026, 22:04; copy the `PSP` folder to the Vita). Rebuild with `node tools/make-disc.js` then `sh tools/make-eboot.sh`.
 
 ### Second play-test findings (15 Dec 2026)
 Played chapter 1 into chapter 2 on the goal 7 build. **Chapter 1 to Carmwell went smoothly** (goal 7 seems to work), with no broken scenes reported. **Stuck at Fort Yugo:**
