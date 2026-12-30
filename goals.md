@@ -181,11 +181,20 @@ The multiplier, the level margin and the boss limit are **settings in the patch 
 
 ## Next (updated 30 Dec 2026)
 
-### Status, 30 Dec 2026
-- **Goal 11 (restart with Select) built and tested in DuckStation;** disc and EBOOT rebuilt. Not yet on the Vita.
-- **Goal 12c built the same day (fewer enemies, at most 9); disc and EBOOT rebuilt.** Next: the user tries Lake Ecroga; ask whether it's fun now, and how the restart works on the Vita. If still too hard: 12a (enemy casts) or 12b (status effects).
+### Status at the end of 30 Dec 2026
+- **Built and tested in DuckStation this session;** disc and EBOOT rebuilt 11:01, with everything below in them. All committed locally, not pushed. The user is testing on the Vita, at Lake Ecroga.
+  - **Goal 11:** Select restarts a battle.
+  - **Goal 12c:** at most 9 enemies per story battle, mix kept (history in enemies.md).
+  - **Goal 13:** healing and cure items and rare seals at half price; only the first 720 steps lower the payout (history in money.md).
+- **Not tested:** this EBOOT itself (the disc it's made from boots); a restart after real fighting (deaths, spells, used items), or with guests; a full fight with a real party against the new enemy lists; the scenes after Fort Sappharl and Lake Ecroga; tiers 2–4 of the seal shop.
 
-- **Goal 13 (money for coins and seals) built and tested the same day;** disc and EBOOT rebuilt.
+**Next session, in this order:**
+1. **Ask about Lake Ecroga:** do 9 enemies feel right? Does Select → Restart work on the Vita? The Step number at the end, healing items used and money left over?
+2. **Tune from the answers:**
+   - Money too easy: put the rare seals back to 6,000 / 8,000 / 10,000 first (`patches/seal-prices.js`). The user wondered whether all three money changes at once was too quick.
+   - Too many or too few enemies: `MAX_KEEP` in `tools/gen-enemy-count.js`, then `KILL_MONEY`.
+   - Enemy spells still too strong: goal 12a (at most 2 casts per enemy coin, one cast per turn). Too many status effects: 12b.
+3. **Then the older open items:** 8c (engraver hint), 10b (deity info), and the release.
 
 ### Status at the end of 29 Dec 2026
 - **Third play-test (user, Fort Sappharl):** a tough fight with no level 3 coins. Same-element seals and then the "opposing" pair were tried several times and nothing levelled up: the game hides which stat is short, and the pair does nothing on an unready coin. This led to goal 8d.
