@@ -27,6 +27,35 @@
 - **Why 9:** Final Fantasy Tactics, counted from the Caves of Narshe walkthrough (63 battles): 39 have exactly 6 enemies, none has more than 8. With a full party of 5 and no guests (21 battles with 5+ enemies) it averages 6.3 enemies, 1.27 per ally. For 7 allies that's 8.9.
 - **Tested 30 Dec 2026 (DuckStation, one level 1 character; turns, wins and file 284 with the first cap of 8, loading of 19 and 44 again with 9):** files 44, 19 and 284 loaded with the right enemies, order and positions; in 44 and 19 a few turns, then a win (enemies marked dead), and the next scene plays. Seitan Hills loads with 7. Not tested: a full fight with a real party, or the scenes after 44 and 19 (the test save was at Seitan Hills). To load any battle: from a pre-battle scene, break at `80043f7c` and write the file number to `80097590`.
 
+## History of the enemy count
+
+Story battles only; Tower floors have never been changed. Leaders and named characters were never removed.
+
+| | Original | 3 Dec 2026 | 30 Dec 2026, first try | 30 Dec 2026, current |
+|---|---|---|---|---|
+| Commit | – | `fa271c8` | `311e93b` | `c83d698` |
+| Rule | – | keep 2/3 | keep 2/3, at most 8 | keep 2/3, at most 9 |
+| Who goes | – | plain soldiers from the end of the list | the most duplicated soldiers | the most duplicated soldiers |
+| Story enemies | 1,116 | 796 | 641 | 698 |
+| Seitan Hills (file 0) | 10 | 7 | 7 | 7 |
+| Fort Sappharl (file 44) | 16 | 11 | 8 | 9 |
+| Lake Ecroga, first visit (file 19) | 16 | 12 | 8 | 9 |
+| Money per kill (before the ×2 payout) | 500 | 500 | 625 | 570 |
+| Played by the user | – | yes, up to Fort Sappharl | no (replaced the same day) | not yet |
+
+Why each change:
+
+1. **3 Dec:** the first play-test found battles far too long. Battles with their leader late in the list kept more (Lake Ecroga 12).
+2. **30 Dec, first try:** Fort Sappharl was barely won, and there were still too many enemies for a party of 7. The user asked for balanced removal that keeps each stage's variety, not the end of the list and not specifically the nastiest soldiers.
+3. **30 Dec, current:** the user found 8 a little too aggressive. Final Fantasy Tactics averages 1.27 enemies per ally, which is 8.9 for a party of 7.
+
+To refine it further:
+
+- **Settings:** `MAX_KEEP`, `KEEP` and `MIN_KEEP` in `tools/gen-enemy-count.js`. Run it (`-v` shows each battle), then rebuild the PPF, disc and EBOOT.
+- **`MAX_KEEP` only affects the big battles;** `KEEP` decides the small ones (10 → 7).
+- **Money:** set `KILL_MONEY` in `patches/battle-money.js` to about 398,000 / the new number of story enemies, to keep the pay per battle level.
+- **For comparison:** a cap of 10 gives 747 enemies (money per kill about 530). FFT's most crowded battles, 8 against 5, would be 11 for a party of 7.
+
 ## Why Fort Sappharl and Lake Ecroga are so hard (30 Dec 2026, from the data)
 
 Fort Sappharl = file 44, Lake Ecroga (first visit) = file 19, the second visit = file 45. "Kept" = after goal 7b, before goal 12. Item names, coins (see coins.md for the 12-byte record) and skills (3 halfwords at +142) come from STG.DAT and SLUS.
