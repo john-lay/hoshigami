@@ -35,3 +35,11 @@ Found 29 Nov 2026.
 ## Money per kill (30 Dec 2026, goal 12)
 
 - `801137e0` starts from `li s1, 500` (`8011380c`) or `li s1, 1000` for flag 0x8000 (`80113810`), and everything after scales it. `battle-money.js` (`KILL_MONEY`) makes them 570 / 1140, to make up for fewer enemies. Seen in RAM after loading from the disc; the payout itself wasn't measured.
+
+## The payout depends on time (found 30 Dec 2026)
+
+- **payout = pot × 2 (our patch) × the battle's money value ÷ steps.** The money value is the word at +20 of the stage header (file 44 = 1600, file 19 = 2000; story battles 800–2700; −1 = not applied). Steps = the "Step" counter shown at the top right (`8011da80`), the battle clock.
+- `800f3d64` adds 1 per tick while everyone waits. Seen waits after a full turn: up to 100, so a round is very roughly 90 steps. A battle that takes twice as long pays half.
+- The pot per kill is random, 80–150% (average 100%), and higher with the "Bonus money" skills.
+- **Measured** (file 19, pot 5,000, 200 steps, won): paid 100,000 = 5,000 × 2 × 2000 / 200.
+- Healing prices (item table +4): Recover Seed 500, Healing Fruit 2,000, Nut of Vigor 5,000, Blessed Fruit 50,000; Antidote 2,000, Panacea 20,000.
