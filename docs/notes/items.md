@@ -1,6 +1,6 @@
 # Battle items (healing and cures)
 
-Checked 16 Dec 2026. **Goal 9 (built the same day):** healing items heal ×2, and healing and cure items cost half the RAP (`patches/item-heal.js`, `patches/item-rap.js`).
+Checked 16 Dec 2026. **Goal 9 (built the same day):** healing items heal ×2, and healing and cure items cost half the RAP (`patches/item-heal.js`, `patches/item-rap.js`). **Goal 13 (30 Dec 2026):** healing and cure items also cost half the money (`patches/item-prices.js`; prices in [money.md](money.md)).
 
 - **Item records** (`80010ef8` + 28 × ID, SLUS): +8 price, **+13 RAP cost** (one byte), +23 effect number, +24 description pointer.
 
